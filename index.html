@@ -1057,7 +1057,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
       </div>
     </div>
   </section>
-  <!-- ================= CONTACT ================= -->
+<!-- ================= CONTACT ================= -->
 <section id="contact">
   <div class="wrap">
     <div class="head" data-reveal>
@@ -1066,34 +1066,35 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
     </div>
 
     <div class="contact-wrap">
-      <form class="contact-form" id="contactForm" novalidate
-      action="https://formspree.io/f/maeolpwa" method="POST">
-        <!-- Formspree: служебные поля -->
-        <input type="hidden" name="_subject" value="CaeleFly — новое сообщение с сайта">
-        <input type="hidden" name="_language" value="ru">
-        <!-- honeypot против спама -->
+      <!-- Убрали action и method, добавили id -->
+      <form class="contact-form" id="contactForm" novalidate>
+        
+        <!-- Honeypot от спама (оставляем, это хорошая практика) -->
         <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px">
 
         <div class="cf-row">
           <div class="cf-field">
             <label for="cf-name">Имя</label>
-            <input id="cf-name" name="name" type="text" required
-                   autocomplete="name" data-fs-field placeholder="Как к вам обращаться">
+            <!-- ВАЖНО: name="fi-sender-firstName" -->
+            <input id="cf-name" name="fi-sender-firstName" type="text" required
+                   autocomplete="name" placeholder="Как к вам обращаться">
             <span class="cf-err" data-fs-error="name"></span>
           </div>
           <div class="cf-field">
             <label for="cf-email">Email</label>
-            <input id="cf-email" name="email" type="email" required
-                   autocomplete="email" data-fs-field placeholder="you@example.com">
+            <!-- ВАЖНО: name="fi-sender-email" -->
+            <input id="cf-email" name="fi-sender-email" type="email" required
+                   autocomplete="email" placeholder="you@example.com">
             <span class="cf-err" data-fs-error="email"></span>
           </div>
         </div>
 
         <div class="cf-field">
           <label for="cf-topic">Тема</label>
-          <select id="cf-topic" name="topic" data-fs-field>
+          <!-- ВАЖНО: name="fi-text-topic" -->
+          <select id="cf-topic" name="fi-text-topic">
             <option value="Вопрос по приложению">Вопрос по приложению</option>
-			<option value="Активация приложения">Активация приложения</option>
+            <option value="Активация приложения">Активация приложения</option>
             <option value="Сообщение об ошибке">Сообщение об ошибке</option>
             <option value="Предложение функции">Предложение функции</option>
             <option value="Сотрудничество">Сотрудничество</option>
@@ -1104,38 +1105,40 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
 
         <div class="cf-field">
           <label for="cf-message">Сообщение</label>
-          <textarea id="cf-message" name="message" rows="6" required
-                    data-fs-field placeholder="Введите текст Вашего сообщения..."></textarea>
+          <!-- ВАЖНО: name="fi-text-message" -->
+          <textarea id="cf-message" name="fi-text-message" rows="6" required
+                    placeholder="Введите текст Вашего сообщения..."></textarea>
           <span class="cf-err" data-fs-error="message"></span>
         </div>
 
         <div class="consent">
-  <label class="consent__label">
-    <input type="checkbox"
-           id="pd-consent"
-           name="consent"
-           value="yes"
-           required
-           aria-describedby="pd-consent-error">
-    <span class="consent__box" aria-hidden="true"></span>
-    <span class="consent__text">
-  Я даю согласие на обработку персональных данных (имя, email, тема и текст сообщения)
-  для ответа на моё обращение в соответствии с
-  <a href="/privacy.html" target="_blank" rel="noopener">Политикой
-  обработки персональных данных</a>, а также подтверждаю, что ознакомлен(а)
-  с <a href="/eula.html" target="_blank" rel="noopener">Лицензионным соглашением (EULA)</a>.
-</span>
-  </label>
-  <p class="consent__error" id="pd-consent-error" role="alert" hidden>
-    Без согласия мы не сможем принять обращение — отметьте, пожалуйста, чекбокс.
-  </p>
+          <label class="consent__label">
+            <!-- Чекбокс согласия оставляем как есть -->
+            <input type="checkbox"
+                   id="pd-consent"
+                   name="consent"
+                   value="yes"
+                   required
+                   aria-describedby="pd-consent-error">
+            <span class="consent__box" aria-hidden="true"></span>
+            <span class="consent__text">
+              Я даю согласие на обработку персональных данных (имя, email, тема и текст сообщения)
+              для ответа на моё обращение в соответствии с
+              <a href="/privacy.html" target="_blank" rel="noopener">Политикой
+              обработки персональных данных</a>, а также подтверждаю, что ознакомлен(а)
+              с <a href="/eula.html" target="_blank" rel="noopener">Лицензионным соглашением (EULA)</a>.
+            </span>
+          </label>
+          <p class="consent__error" id="pd-consent-error" role="alert" hidden>
+            Без согласия мы не сможем принять обращение — отметьте, пожалуйста, чекбокс.
+          </p>
 
-  <!-- доказательства согласия: уйдут вместе с полями формы -->
-  <input type="hidden" name="consent_policy_version" value="2026-11-24">
-  <input type="hidden" name="consent_timestamp" id="consent-ts" value="">
-  <input type="hidden" name="consent_user_agent" id="consent-ua" value="">
-  <input type="hidden" name="consent_page" id="consent-page" value="">
-</div>
+          <!-- Скрытые поля согласия оставляем как есть -->
+          <input type="hidden" name="consent_policy_version" value="2026-11-24">
+          <input type="hidden" name="consent_timestamp" id="consent-ts" value="">
+          <input type="hidden" name="consent_user_agent" id="consent-ua" value="">
+          <input type="hidden" name="consent_page" id="consent-page" value="">
+        </div>
 
         <div class="cf-foot">
           <button type="submit" class="btn btn-p" data-fs-submit-btn>
@@ -1145,7 +1148,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
             </svg>
             <span>Отправить сообщение</span>
           </button>
-          </div>
+        </div>
 
         <!-- Состояния -->
         <div class="cf-success" data-fs-success role="status" aria-live="polite">
@@ -1866,22 +1869,27 @@ if (heroShot) heroShot.addEventListener('click', () => {
 })();
 </script>
 
+<!-- Подключаем SDK Forminit (лучше поставить перед своим скриптом в <head> или перед </body>) -->
+<script src="https://forminit.com/sdk/v1/forminit.js"></script>
+<!-- Форма обратной связи -->
 <script>
-/* ============================================================
-   CONTACT FORM — прямая отправка через fetch (без SDK)
-   Валидация полей + согласие ПДн + отправка на Formspree
-   ============================================================ */
-(function contactFormFetch(){
+(function contactFormForminit(){
   'use strict';
+  
+  // 1. Инициализация
+  const forminit = new Forminit();
+  const FORM_ID = 'nilrk8xoeo3'; // ← Твой ID со скриншота
+
   const form = document.getElementById('contactForm');
   if(!form){
     console.warn('[contact] Форма #contactForm не найдена');
     return;
   }
 
-  const nameEl      = form.querySelector('[name="name"]');
-  const emailEl     = form.querySelector('[name="email"]');
-  const msgEl       = form.querySelector('[name="message"]');
+  // 2. Получаем элементы формы по НОВЫМ именам
+  const nameEl      = form.querySelector('[name="fi-sender-firstName"]');
+  const emailEl     = form.querySelector('[name="fi-sender-email"]');
+  const msgEl       = form.querySelector('[name="fi-text-message"]');
   const cb          = form.querySelector('#pd-consent');
   const err         = form.querySelector('#pd-consent-error');
   const tsEl        = form.querySelector('#consent-ts');
@@ -1889,10 +1897,9 @@ if (heroShot) heroShot.addEventListener('click', () => {
   const success     = form.querySelector('.cf-success');
   const errorGlobal = form.querySelector('.cf-error-global');
 
-  const EMAIL_RE      = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  const FORMSPREE_URL = 'https://formspree.io/f/maeolpwa'; // ← твой ID
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  /* ---- timestamp согласия пишем в момент клика по чекбоксу ---- */
+  /* ---- Логика с чекбоксом согласия ---- */
   if(cb){
     cb.addEventListener('change', () => {
       if(cb.checked){
@@ -1909,7 +1916,7 @@ if (heroShot) heroShot.addEventListener('click', () => {
     });
   }
 
-  /* ---- сброс ошибок ---- */
+  /* ---- Очистка ошибок ---- */
   function clearErrors(){
     [nameEl, emailEl, msgEl].forEach(el => el && el.removeAttribute('aria-invalid'));
     if(cb) cb.removeAttribute('aria-invalid');
@@ -1917,7 +1924,7 @@ if (heroShot) heroShot.addEventListener('click', () => {
     if(errorGlobal) errorGlobal.textContent = '';
   }
 
-  /* ---- валидация ---- */
+  /* ---- Валидация ---- */
   function validate(){
     clearErrors();
     let firstBad = null;
@@ -1948,82 +1955,72 @@ if (heroShot) heroShot.addEventListener('click', () => {
     return true;
   }
 
-  /* ---- отправка ---- */
+  /* ---- Отправка ---- */
   form.addEventListener('submit', async (e) => {
-    e.preventDefault(); // всегда блокируем нативную отправку
+    e.preventDefault();
 
     if(!validate()) return;
 
-    // финальный timestamp, если change не сработал
     if(tsEl && cb?.checked && !tsEl.value){
       tsEl.value = new Date().toISOString();
     }
 
     if(btn) btn.disabled = true;
+    if(errorGlobal) errorGlobal.textContent = '';
 
     try {
-      const res = await fetch(FORMSPREE_URL, {
-        method: 'POST',
-        body: new FormData(form),
-        headers: { 'Accept': 'application/json' }
-      });
+      const formData = new FormData(form);
+      
+      // Отправляем через SDK Forminit
+      const { data, error } = await forminit.submit(FORM_ID, formData);
 
-      if(res.ok){
-  // очищаем поля и согласие
-  form.reset();
-  if(tsEl) tsEl.value = '';
-  if(cb)   cb.checked = false;
+      if (error) {
+        if(errorGlobal) errorGlobal.textContent = error.message || 'Не удалось отправить сообщение. Попробуйте позже.';
+      } else {
+        // УСПЕХ
+        form.reset();
+        if(tsEl) tsEl.value = '';
+        if(cb)   cb.checked = false;
 
-  // показываем плашку успеха с плавным появлением
-  if(success){
-    success.setAttribute('data-fs-active','');
-    success.style.display = 'flex';
-    // даём браузеру отрисовать display:flex, затем добавляем класс видимости
-    requestAnimationFrame(() => {
-      success.classList.add('is-visible');
-      success.scrollIntoView({behavior:'smooth', block:'center'});
-    });
+        if(success){
+          success.setAttribute('data-fs-active','');
+          success.style.display = 'flex';
+          requestAnimationFrame(() => {
+            success.classList.add('is-visible');
+            success.scrollIntoView({behavior:'smooth', block:'center'});
+          });
 
-    // через 3 секунды — плавно скрываем
-    clearTimeout(form._successTimer);
-    form._successTimer = setTimeout(() => {
-      success.classList.remove('is-visible');
-      success.classList.add('is-hiding');
-
-      // после завершения transition — полностью прячем
-      const onEnd = () => {
-        success.style.display = 'none';
-        success.classList.remove('is-hiding');
-        success.removeAttribute('data-fs-active');
-        success.removeEventListener('transitionend', onEnd);
-      };
-      // сработает либо transitionend, либо fallback-таймер
-      success.addEventListener('transitionend', onEnd, {once:true});
-      setTimeout(onEnd, 500);
-    }, 3000);
-  }
-}
-	  else {
-        const data = await res.json().catch(() => ({}));
-        const msgText = (data?.errors && data.errors.map(e => e.message).join('; '))
-                     || 'Не удалось отправить сообщение. Попробуйте позже.';
-        if(errorGlobal) errorGlobal.textContent = msgText;
+          clearTimeout(form._successTimer);
+          form._successTimer = setTimeout(() => {
+            success.classList.remove('is-visible');
+            success.classList.add('is-hiding');
+            const onEnd = () => {
+              success.style.display = 'none';
+              success.classList.remove('is-hiding');
+              success.removeAttribute('data-fs-active');
+              success.removeEventListener('transitionend', onEnd);
+            };
+            success.addEventListener('transitionend', onEnd, {once:true});
+            setTimeout(onEnd, 500);
+          }, 3000);
+        }
       }
-    } catch (netErr){
+    } catch (netErr) {
+      console.error(netErr);
       if(errorGlobal) errorGlobal.textContent = 'Ошибка сети. Проверьте подключение и попробуйте снова.';
     } finally {
       if(btn) btn.disabled = false;
     }
   });
 
-  /* при новом вводе — сразу прячем плашку, если она ещё висит */
-form.addEventListener('input', () => {
-  if(!success) return;
-  clearTimeout(form._successTimer);
-  success.classList.remove('is-visible','is-hiding');
-  success.style.display = 'none';
-  success.removeAttribute('data-fs-active');
-});
+  /* Скрытие плашки при новом вводе */
+  form.addEventListener('input', () => {
+    if(!success) return;
+    clearTimeout(form._successTimer);
+    success.classList.remove('is-visible','is-hiding');
+    success.style.display = 'none';
+    success.removeAttribute('data-fs-active');
+  });
 })();
 </script>
 
