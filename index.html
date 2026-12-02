@@ -1,6 +1,17 @@
 <!doctype html>
 <html lang="ru">
 <head>
+
+<!-- Cesium 1.107 — та же версия, что в вашем рабочем Cesium_FLY.html -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.107/Build/Cesium/Widgets/widgets.css"/>
+<script>
+  // ОБЯЗАТЕЛЬНО до Cesium.js — иначе будут 'Failed to load workers'
+  window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.107/Build/Cesium/';
+</script>
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.107/Build/Cesium/Cesium.js"></script>
+<!-- JSZip для распаковки KMZ -->
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CaeleFly - создание, анализ и загрузка миссий для DJI FLY</title>
@@ -830,6 +841,146 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
 .consent__text a { color: var(--accent, #4ea1ff); text-decoration: underline; }
 .consent__error { margin: 8px 0 0 32px; font-size: 13px; color: #ff6b6b; }
 
+/* ============ KMZ 3D VIEWER ============ */
+.kmz-card{
+  position:relative;
+  border:1px solid var(--line);
+  border-radius:22px;
+  background:var(--glass);
+  backdrop-filter:blur(14px) saturate(140%);
+  box-shadow:var(--shadow);
+  padding:14px;
+  overflow:hidden;
+}
+.kmz-card::before{
+  content:"";position:absolute;inset:-1px;border-radius:22px;padding:1px;pointer-events:none;
+  background:linear-gradient(150deg,rgba(56,225,255,.5),transparent 35%,transparent 65%,rgba(139,123,255,.4));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+}
+.kmz-toolbar{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:4px 4px 12px;
+}
+.kmz-drop{
+  flex:1;min-width:240px;
+  display:flex;flex-direction:column;gap:2px;
+  padding:12px 16px;border:1px dashed rgba(56,225,255,.35);
+  border-radius:12px;background:rgba(56,225,255,.04);
+  cursor:pointer;transition:.2s;
+}
+.kmz-drop:hover,.kmz-drop.drag{
+  border-color:rgba(56,225,255,.8);background:rgba(56,225,255,.10);
+}
+.kmz-drop svg{width:20px;height:20px;color:var(--cy);margin-bottom:2px}
+.kmz-drop-t{font-size:13.5px;color:var(--ink-dim)}
+.kmz-drop-t b{color:var(--cy);font-weight:600}
+.kmz-drop-s{font-size:10.5px;color:var(--ink-mute);letter-spacing:.04em}
+.kmz-status{
+  font-size:11px;color:var(--ink-mute);
+  padding:6px 10px;border:1px solid var(--line);border-radius:8px;
+  background:rgba(255,255,255,.03);white-space:nowrap;
+}
+.kmz-status.ok{color:var(--cy);border-color:rgba(56,225,255,.4)}
+.kmz-status.err{color:#ff9090;border-color:rgba(255,110,110,.4)}
+
+.kmz-stage{
+  position:relative;
+  border-radius:14px;
+  overflow:hidden;
+  background:#060b12;
+  /* ВАЖНО: явная высота вместо aspect-ratio — Cesium читает clientHeight при init */
+  height:clamp(360px, 56vh, 620px);
+}
+
+.kmz-tooltip{
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+  background: rgba(6, 11, 20, 0.95);
+  border: 1px solid rgba(56, 225, 255, 0.45);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  color: #e8eefc;
+  line-height: 1.5;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+  backdrop-filter: blur(8px);
+  min-width: 180px;
+  max-width: 260px;
+}
+.kmz-tooltip[hidden]{ display:none; }
+.kmz-tooltip .tt-title{
+  font-weight: 700;
+  color: #38e1ff;
+  font-size: 12.5px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(56,225,255,0.2);
+  padding-bottom: 5px;
+}
+.kmz-tooltip .tt-row{
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0;
+}
+.kmz-tooltip .tt-row .tt-label{ color: #9fb0cc; }
+.kmz-tooltip .tt-row .tt-val{ color: #fff; font-weight: 600; }
+.kmz-tooltip .tt-badge{
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 8px;
+  background: rgba(56,225,255,0.15);
+  border: 1px solid rgba(56,225,255,0.4);
+  border-radius: 6px;
+  font-size: 10px;
+  color: #38e1ff;
+}
+
+#cesiumContainer{
+  width:100%;
+  height:100%;
+  display:block;
+}
+.kmz-hint{
+  position:absolute;left:14px;bottom:12px;pointer-events:none;
+  font-size:10.5px;color:var(--ink-mute);
+  background:rgba(6,11,20,.7);padding:5px 10px;border-radius:8px;
+  border:1px solid var(--line);backdrop-filter:blur(6px);
+}
+.kmz-loading{
+  position:absolute;inset:0;display:grid;place-items:center;gap:14px;
+  background:rgba(6,11,20,.75);backdrop-filter:blur(8px);z-index:5;
+  font-size:12px;color:var(--ink-dim);
+}
+.kmz-loading[hidden]{
+  display:none !important;
+}
+.kmz-loading:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:center}
+.kmz-spin{
+  width:34px;height:34px;border-radius:50%;
+  border:2px solid rgba(56,225,255,.2);border-top-color:var(--cy);
+  animation:kmzSpin .8s linear infinite;
+}
+@keyframes kmzSpin{to{transform:rotate(360deg)}}
+
+.kmz-legend{
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:12px 8px 2px;font-size:11px;color:var(--ink-mute);
+}
+.kmz-legend .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.dot-route{background:#ffd60a;box-shadow:0 0 8px rgba(255,214,10,.8)}
+.dot-wp{background:#38e1ff;box-shadow:0 0 8px rgba(56,225,255,.8)}
+.dot-poly{background:rgba(139,123,255,.9);box-shadow:0 0 8px rgba(139,123,255,.8)}
+.kmz-legend-r{margin-left:auto;color:var(--cy)}
+
+@media (max-width:600px){
+  .kmz-stage{aspect-ratio:4/3}
+  .kmz-toolbar{gap:8px}
+  .kmz-drop{min-width:100%}
+}
+
 </style>
 </head>
 <body data-version="1.3.0.5" data-repo="caelefly/soft">
@@ -971,6 +1122,57 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
       </div>
     </div>
   </section>
+
+  <!-- ================= KMZ 3D VIEWER ================= -->
+<section id="kmz-viewer">
+  <div class="wrap">
+    <div class="head" data-reveal>
+      <span class="kicker">// Просмотр миссии</span>
+      <h2>Загрузите свой <span class="grad">KMZ</span> и посмотрите миссию</h2>
+      <p class="sub">Выберите KMZ-файл миссии DJI FLY для просмотра на карте. Файл не покидает ваш компьютер: всё обрабатывается локально.</p>
+    </div>
+
+    <div class="kmz-card" data-reveal style="--d:80ms">
+      <div class="kmz-toolbar">
+        <label class="kmz-drop" id="kmzDrop" for="kmzFile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/>
+          </svg>
+          <span class="kmz-drop-t"><b>Перетащите KMZ</b> или нажмите, чтобы выбрать</span>
+          <span class="kmz-drop-s mono">.kmz до ~20 МБ</span>
+          <input type="file" id="kmzFile" accept=".kmz,application/vnd.google-earth.kmz" hidden>
+        </label>
+
+        <div class="kmz-status mono" id="kmzStatus">Файл не загружен</div>
+
+        <button class="btn btn-g btn-s" id="kmzFit" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+          </svg>
+          К маршруту
+        </button>
+        <button class="btn btn-g btn-s" id="kmzClear" disabled>Сбросить</button>
+      </div>
+
+      <div class="kmz-stage">
+        <div id="cesiumContainer" class="cesium-container"></div>
+		<div id="kmzTooltip" class="kmz-tooltip" hidden></div>
+        <div class="kmz-hint mono" id="kmzHint">Нажмите и тяните для вращения, колесо — зум</div>
+        <div class="kmz-loading" id="kmzLoading" hidden>
+          <span class="kmz-spin"></span>
+          <span class="mono">Парсим KML…</span>
+        </div>
+      </div>
+
+      <div class="kmz-legend mono">
+        <span><i class="dot dot-route"></i>маршрут</span>
+        <span><i class="dot dot-wp"></i>точки</span>
+        <span><i class="dot dot-poly"></i>полигон</span>
+        <span class="kmz-legend-r" id="kmzStats"></span>
+      </div>
+    </div>
+  </div>
+</section>
 
   <!-- ================= SCREENS ================= -->
   <section id="screens">
@@ -2061,5 +2263,719 @@ if (heroShot) heroShot.addEventListener('click', () => {
   }
 })();
 </script>
+
+
+
+<script>
+/* ============================================================
+   KMZ → Cesium 3D VIEWER (исправленная версия)
+   ============================================================ */
+(function(){
+  'use strict';
+
+  window.addEventListener('load', initKmzViewer);
+
+  function initKmzViewer(){
+    if(typeof Cesium === 'undefined'){
+      console.error('[kmz] Cesium не загрузился');
+      return;
+    }
+    if(typeof JSZip === 'undefined'){
+      console.error('[kmz] JSZip не загрузился');
+      return;
+    }
+
+    const container = document.getElementById('cesiumContainer');
+    const input     = document.getElementById('kmzFile');
+    const drop      = document.getElementById('kmzDrop');
+    const statusEl  = document.getElementById('kmzStatus');
+    const fitBtn    = document.getElementById('kmzFit');
+    const clearBtn  = document.getElementById('kmzClear');
+    const loadingEl = document.getElementById('kmzLoading');
+    const statsEl   = document.getElementById('kmzStats');
+
+    if(!container){ console.warn('[kmz] #cesiumContainer не найден'); return; }
+
+    waitForSize(container, (w, h) => {
+      if(w < 10 || h < 10){
+        console.error('[kmz] контейнер 0×0');
+        statusEl.textContent = 'Контейнер не отрисован';
+        statusEl.className = 'kmz-status mono err';
+        return;
+      }
+      boot(container, input, drop, statusEl, fitBtn, clearBtn, loadingEl, statsEl);
+    });
+  }
+
+  function waitForSize(el, cb){
+    const w = el.clientWidth, h = el.clientHeight;
+    if(w > 10 && h > 10) return cb(w, h);
+    const ro = new ResizeObserver(() => {
+      const w2 = el.clientWidth, h2 = el.clientHeight;
+      if(w2 > 10 && h2 > 10){ ro.disconnect(); cb(w2, h2); }
+    });
+    ro.observe(el);
+    setTimeout(() => { ro.disconnect(); cb(el.clientWidth, el.clientHeight); }, 3000);
+  }
+
+  function boot(container, input, drop, statusEl, fitBtn, clearBtn, loadingEl, statsEl){
+    /* ---------- 1. Viewer ---------- */
+    let viewer;
+    try {
+      Cesium.Ion.defaultAccessToken = '';
+      viewer = new Cesium.Viewer(container, {
+        baseLayerPicker: false,
+        geocoder: false,
+        homeButton: false,
+        sceneModePicker: false,
+        timeline: false,
+        navigationHelpButton: false,
+        animation: false,
+        fullscreenButton: false,
+        infoBox: false,
+        selectionIndicator: false,
+        terrainProvider: new Cesium.EllipsoidTerrainProvider()
+      });
+    } catch(e){
+      console.error('[kmz] new Cesium.Viewer упал:', e);
+      statusEl.textContent = 'Cesium: ' + e.message;
+      statusEl.className = 'kmz-status mono err';
+      return;
+    }
+
+    if(viewer._cesiumWidget && viewer._cesiumWidget._creditContainer){
+      viewer._cesiumWidget._creditContainer.style.display = 'none';
+    }
+
+    viewer.scene.globe.showGroundAtmosphere = true;
+
+    viewer.imageryLayers.removeAll();
+    viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
+      url: 'https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
+      maximumLevel: 22,
+      credit: '© Google'
+    }));
+
+    viewer.camera.setView({
+      destination: Cesium.Cartesian3.fromDegrees(90, 60, 17000000)
+    });
+
+    let entities = [];
+    let bounds = null;
+    let data = null;
+
+    /* ---------- 2. Распаковка KMZ ---------- */
+    async function readKmz(file){
+  const buf = await file.arrayBuffer();
+  const bytes = new Uint8Array(buf);
+  
+  const isZip = bytes.length > 4 &&
+    bytes[0]===0x50 && bytes[1]===0x4B && bytes[2]===0x03 && bytes[3]===0x04;
+  
+  console.log('[kmz] файл размером', bytes.length, 'байт | isZip:', isZip);
+  console.log('[kmz] первые 4 байта:', Array.from(bytes.slice(0, 4)));
+  
+  if(!isZip){
+    throw new Error('Файл не является KMZ-архивом');
+  }
+  
+  const zip = await JSZip.loadAsync(buf);
+      const names = Object.keys(zip.files);
+      console.log('[kmz] файлы в архиве:', names);
+
+      const wpmlName = names.find(n => /\.wpml$/i.test(n) && !zip.files[n].dir);
+
+      if(!wpmlName){
+      throw new Error('В KMZ нет файла .wpml');
+      }
+
+      const waylines = await zip.files[wpmlName].async('string');
+
+      console.log('[kmz] waylines(.wpml):', wpmlName);
+      return { template: null, waylines };
+     }
+
+    /* ---------- 3. Парсинг ---------- */
+    function localNameOf(el){
+      return el.localName || el.nodeName.replace(/^.*:/, '');
+    }
+
+    function findEl(root, name){
+  const arr = findEls(root, name);
+  return arr.length ? arr[0] : null;
+}
+
+    function findEls(root, name){
+  const out = [];
+  const target = name.toLowerCase();
+  (function walk(node){
+    if(node.nodeType === 1){ // ELEMENT_NODE
+      const ln = (node.localName || node.nodeName.replace(/^.*:/, '')).toLowerCase();
+      if(ln === target) out.push(node);
+    }
+    for(let c = node.firstChild; c; c = c.nextSibling) walk(c);
+  })(root);
+  return out;
+}
+
+    function txt(root, localName){
+      const el = findEl(root, localName);
+      return el ? el.textContent.trim() : null;
+    }
+
+    function num(root, localName){
+      const t = txt(root, localName);
+      if(t == null) return null;
+      const v = parseFloat(t);
+      return Number.isFinite(v) ? v : null;
+    }
+
+    function parseCoords(str){
+      const out = [];
+      if(!str) return out;
+      const parts = str.trim().split(/[\s\r\n\t]+/).filter(Boolean);
+      for(const p of parts){
+        const v = p.split(',').filter(Boolean);
+        if(v.length >= 2){
+          const lon = parseFloat(v[0]), lat = parseFloat(v[1]);
+          if(Number.isFinite(lon) && Number.isFinite(lat)) out.push({ lon, lat });
+        }
+      }
+      return out;
+    }
+
+    function parsePlacemark(pm){
+      const coordEl = findEl(pm, 'coordinates');
+      if(!coordEl) return [];
+      const coords = parseCoords(coordEl.textContent);
+      if(!coords.length) return [];
+
+      const alt    = num(pm, 'executeHeight') ?? 0;
+      const speed  = num(pm, 'waypointSpeed') ?? 0;
+      const turnRaw= txt(pm, 'waypointTurnMode') || '';
+      const headRaw= txt(pm, 'waypointHeadingMode') || '';
+
+      let turnMode = 'Стандартный';
+      if(turnRaw.includes('Stop')) turnMode = 'Остановка';
+      else if(turnRaw.includes('Pass')) turnMode = 'Плавный';
+
+      let headingMode = 'По маршруту';
+      if(headRaw === 'followWayline') headingMode = 'По маршруту';
+      else if(headRaw === 'manual') headingMode = 'Ручной';
+      else if(headRaw === 'towardPOI') headingMode = 'Точка интереса (POI)';
+      else if(headRaw === 'pointOfInterest') headingMode = 'Точка интереса';
+      else if(headRaw) headingMode = headRaw;
+
+      let isPoi = false, poiLat = 0, poiLng = 0, poiAlt = 0;
+      if(headRaw === 'towardPOI'){
+        isPoi = true;
+        const poiText = txt(pm, 'waypointPoiPoint');
+        if(poiText){
+          const p = poiText.split(',');
+          if(p.length >= 2){
+            const la = parseFloat(p[0]), ln = parseFloat(p[1]);
+            if(Number.isFinite(la) && Number.isFinite(ln)){ poiLat = la; poiLng = ln; }
+            if(p.length >= 3){
+              const al = parseFloat(p[2]);
+              if(Number.isFinite(al)) poiAlt = al;
+            }
+          }
+        }
+      }
+
+      return coords.map(c => ({
+        lon: c.lon, lat: c.lat,
+        alt, speed, turnMode, headingMode,
+        isPoi, poiLat, poiLng, poiAlt
+      }));
+    }
+
+    function parseXmlSafe(str){
+  if(!str) return null;
+  let s = str.replace(/^\uFEFF/, '');
+  const i = s.indexOf('<');
+  if(i > 0) s = s.slice(i);
+  
+  // 🔍 ДИАГНОСТИКА — покажет реальное начало строки
+  console.log('[kmz] parseXmlSafe: длина', s.length, '| первые 200 символов:', JSON.stringify(s.slice(0, 200)));
+  
+  try {
+    const doc = new DOMParser().parseFromString(s, 'text/xml');
+    // 🔍 ДИАГНОСТИКА — покажет, что вернул DOMParser
+    const errEl = doc.querySelector('parsererror');
+    if(errEl){
+      console.error('[kmz] parsererror текст:', errEl.textContent.slice(0, 500));
+    }
+    return doc;
+  } catch(e){
+    console.error('[kmz] DOMParser упал:', e);
+    return null;
+  }
+}
+
+    function parseWpmlByRegex(wpml){
+  const waypoints = [];
+  
+  // Разбиваем на Placemark-блоки
+  const pmRe = /<Placemark[\s\S]*?<\/Placemark>/g;
+  const blocks = wpml.match(pmRe) || [];
+  console.log('[kmz] regex нашёл Placemark:', blocks.length);
+  
+  blocks.forEach((block, i) => {
+    // Координаты: <coordinates>lon,lat</coordinates>
+    const cMatch = block.match(/<coordinates>\s*([^<]+?)\s*<\/coordinates>/);
+    if(!cMatch) return;
+    
+    const coordParts = cMatch[1].trim().split(',');
+    if(coordParts.length < 2) return;
+    const lon = parseFloat(coordParts[0]);
+    const lat = parseFloat(coordParts[1]);
+    if(!Number.isFinite(lon) || !Number.isFinite(lat)) return;
+    
+    // Высота: <wpml:executeHeight>120</wpml:executeHeight>
+    const altM = block.match(/<[^:>]*:?executeHeight>\s*([\d.]+)\s*</);
+    const alt = altM ? parseFloat(altM[1]) : 0;
+    
+    // Скорость
+    const spdM = block.match(/<[^:>]*:?waypointSpeed>\s*([\d.]+)\s*</);
+    const speed = spdM ? parseFloat(spdM[1]) : 0;
+    
+    // Режим поворота
+    const turnM = block.match(/<[^:>]*:?waypointTurnMode>\s*([^<]+?)\s*</);
+    const turnRaw = turnM ? turnM[1] : '';
+    let turnMode = 'Стандартный';
+    if(turnRaw.includes('Stop')) turnMode = 'Остановка';
+    else if(turnRaw.includes('Pass')) turnMode = 'Плавный';
+    
+    // Режим курса
+    const headM = block.match(/<[^:>]*:?waypointHeadingMode>\s*([^<]+?)\s*</);
+    const headRaw = headM ? headM[1] : '';
+    let headingMode = 'По маршруту';
+    if(headRaw === 'followWayline') headingMode = 'По маршруту';
+    else if(headRaw === 'manual') headingMode = 'Ручной';
+    else if(headRaw === 'towardPOI') headingMode = 'Точка интереса (POI)';
+    else if(headRaw === 'pointOfInterest') headingMode = 'Точка интереса';
+    else if(headRaw) headingMode = headRaw;
+    
+    // POI
+    let isPoi = false, poiLat = 0, poiLng = 0, poiAlt = 0;
+    if(headRaw === 'towardPOI'){
+      isPoi = true;
+      const poiM = block.match(/<[^:>]*:?waypointPoiPoint>\s*([^<]+?)\s*</);
+      if(poiM){
+        const p = poiM[1].split(',');
+        if(p.length >= 2){
+          const la = parseFloat(p[0]), ln = parseFloat(p[1]);
+          if(Number.isFinite(la) && Number.isFinite(ln)){ poiLat = la; poiLng = ln; }
+          if(p.length >= 3){
+            const al = parseFloat(p[2]);
+            if(Number.isFinite(al)) poiAlt = al;
+          }
+        }
+      }
+    }
+    
+	// ★ Действия в точке (takePhoto, gimbalRotate и т.д.)
+const actions = [];
+const actionRe = /<[^:>]*:?actionActuatorFunc>\s*([^<]+?)\s*</g;
+let am;
+while((am = actionRe.exec(block)) !== null){
+  actions.push(am[1].trim());
+}
+
+// ★ Наклон камеры (gimbal pitch)
+const gimbalM = block.match(/<[^:>]*:?waypointGimbalPitchAngle>\s*(-?[\d.]+)\s*</)
+             || block.match(/<[^:>]*:?gimbalPitchRotateAngle>\s*(-?[\d.]+)\s*</);
+const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
+	
+    waypoints.push({
+  lon, lat, alt, speed, turnMode, headingMode,
+  isPoi, poiLat, poiLng, poiAlt,
+  actions,
+  gimbalPitch,
+  idx: i + 1
+});
+  });
+  
+  // Имя миссии
+  const nameM = wpml.match(/<name>\s*([^<]+?)\s*<\/name>/);
+  const name = nameM ? nameM[1] : 'Миссия';
+  
+  // Скорость миссии
+  const spdM = wpml.match(/<[^:>]*:?autoFlightSpeed>\s*([\d.]+)\s*</);
+  const speed = spdM ? parseFloat(spdM[1]) : null;
+  
+  return { name, speed, waypoints, source: 'wpml-regex' };
+}
+
+    function parseMission({ template, waylines }){
+  // ★ Если есть waylines — парсим регуляркой (надёжнее DOMParser)
+  if(waylines){
+    const result = parseWpmlByRegex(waylines);
+    if(result.waypoints.length) return result;
+    console.warn('[kmz] regex не нашёл точек в waylines, пробуем DOMParser...');
+    // fallback — DOMParser
+  }
+  
+  // fallback — DOMParser (старая логика)
+  const result = {
+    name: 'Миссия', speed: null, waypoints: [], source: null,
+  };
+  
+  if(waylines){
+    const doc = parseXmlSafe(waylines);
+    if(doc && !doc.querySelector('parsererror')){
+      const nameEl = findEl(doc, 'name');
+      if(nameEl && nameEl.textContent.trim()) result.name = nameEl.textContent.trim();
+      const speedEl = findEl(doc, 'autoFlightSpeed') || findEl(doc, 'globalTransitionalSpeed');
+      if(speedEl){ const v = parseFloat(speedEl.textContent); if(Number.isFinite(v)) result.speed = v; }
+      const placemarks = findEls(doc, 'Placemark');
+      placemarks.forEach(pm => {
+        const pts = parsePlacemark(pm);
+        pts.forEach(p => result.waypoints.push(p));
+      });
+      result.source = 'wpml-dom';
+    }
+  }
+  
+  result.waypoints.forEach((p, i) => { p.idx = i + 1; });
+  return result;
+}
+
+    /* ---------- 4. Рисование ---------- */
+    function clearScene(){
+      entities.forEach(e => viewer.entities.remove(e));
+      entities = [];
+      bounds = null;
+      fitBtn.disabled = true;
+      clearBtn.disabled = true;
+      statsEl.textContent = '';
+    }
+
+    function drawMission(mission){
+  const wps = mission.waypoints;
+  if(wps.length < 2) throw new Error('В миссии меньше 2 точек');
+
+  const positions = wps.map(w =>
+    Cesium.Cartesian3.fromDegrees(w.lon, w.lat, w.alt || 0)
+  );
+
+  // ★ Маршрут: тёмная обводка + жёлтая светящаяся линия
+  entities.push(viewer.entities.add({
+    polyline: {
+      positions,
+      width: 7,
+      material: Cesium.Color.BLACK.withAlpha(0.5),
+    }
+  }));
+  entities.push(viewer.entities.add({
+    polyline: {
+      positions,
+      width: 3,
+      material: new Cesium.PolylineGlowMaterialProperty({
+        color: Cesium.Color.fromCssColorString('#ffd60a'),
+        glowPower: 0.3,
+      }),
+    }
+  }));
+
+  // ★ Вертикальные вектора от каждой точки к земле
+  wps.forEach(w => {
+    if(!w.alt || w.alt <= 0) return;
+    entities.push(viewer.entities.add({
+      polyline: {
+        positions: [
+          Cesium.Cartesian3.fromDegrees(w.lon, w.lat, 0),
+          Cesium.Cartesian3.fromDegrees(w.lon, w.lat, w.alt),
+        ],
+        width: 1.5,
+        material: new Cesium.PolylineDashMaterialProperty({
+          color: Cesium.Color.fromCssColorString('#38e1ff').withAlpha(0.55),
+          dashLength: 6,
+        }),
+      }
+    }));
+    // ★ Точка на земле под вектором
+    entities.push(viewer.entities.add({
+      position: Cesium.Cartesian3.fromDegrees(w.lon, w.lat, 0),
+      point: {
+        pixelSize: 5,
+        color: Cesium.Color.fromCssColorString('#38e1ff').withAlpha(0.6),
+        outlineColor: Cesium.Color.BLACK.withAlpha(0.4),
+        outlineWidth: 1,
+      }
+    }));
+  });
+
+  // ★ POI-линии и маркеры (как было, но с подписями)
+  const hasPoi = wps.some(w => w.isPoi && (w.poiLat || w.poiLng));
+  if(hasPoi){
+    wps.forEach(w => {
+      if(!(w.isPoi && (w.poiLat || w.poiLng))) return;
+      entities.push(viewer.entities.add({
+        polyline: {
+          positions: [
+            Cesium.Cartesian3.fromDegrees(w.lon, w.lat, w.alt || 0),
+            Cesium.Cartesian3.fromDegrees(w.poiLng, w.poiLat, w.poiAlt || 0),
+          ],
+          width: 2,
+          material: new Cesium.PolylineDashMaterialProperty({
+            color: Cesium.Color.fromCssColorString('#ff9800').withAlpha(0.85),
+            dashLength: 10,
+          }),
+        }
+      }));
+      entities.push(viewer.entities.add({
+        position: Cesium.Cartesian3.fromDegrees(w.poiLng, w.poiLat, w.poiAlt || 0),
+        point: {
+          pixelSize: 14,
+          color: Cesium.Color.fromCssColorString('#ff9800'),
+          outlineColor: Cesium.Color.WHITE,
+          outlineWidth: 2,
+        },
+        label: {
+          text: '🎯 POI',
+          font: '11px monospace',
+          fillColor: Cesium.Color.WHITE,
+          outlineColor: Cesium.Color.BLACK,
+          outlineWidth: 2,
+          pixelOffset: new Cesium.Cartesian2(0, -22),
+          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+          scale: 0.9,
+        },
+      }));
+    });
+  }
+
+  // ★ Точки маршрута: аккуратные кружки с обводкой
+  wps.forEach((w, i) => {
+  const hasPhoto = w.actions && w.actions.includes('takePhoto');
+  const isFirst = i === 0;
+  const isLast = i === wps.length - 1;
+
+  // ★ Все точки — голубые (как в легенде). Старт/финиш выделяем размером и обводкой.
+  const color = '#38e1ff';
+  const outline = isFirst ? '#22c55e' : isLast ? '#ef4444' : 'rgba(0,0,0,0.85)';
+  const outlineW = (isFirst || isLast) ? 3 : 2;
+
+  entities.push(viewer.entities.add({
+    position: Cesium.Cartesian3.fromDegrees(w.lon, w.lat, w.alt || 0),
+    point: {
+      pixelSize: hasPhoto ? 11 : 9,
+      color: Cesium.Color.fromCssColorString(color),
+      outlineColor: Cesium.Color.fromCssColorString(outline),
+      outlineWidth: outlineW,
+    },
+    label: {
+      text: (hasPhoto ? '📷 ' : '') + String(i + 1),
+      font: '11px monospace',
+      fillColor: Cesium.Color.WHITE,
+      outlineColor: Cesium.Color.BLACK,
+      outlineWidth: 2,
+      pixelOffset: new Cesium.Cartesian2(0, -20),
+      style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+      scale: 0.85,
+    },
+    properties: w,
+  }));
+});
+
+  // ★ bounds — с учётом POI
+  let w = Infinity, e = -Infinity, s = Infinity, n = -Infinity;
+  let minH = Infinity, maxH = -Infinity;
+  wps.forEach(p => {
+    if(p.lon < w) w = p.lon; if(p.lon > e) e = p.lon;
+    if(p.lat < s) s = p.lat; if(p.lat > n) n = p.lat;
+    const a = p.alt || 0;
+    if(a < minH) minH = a; if(a > maxH) maxH = a;
+    if(p.isPoi && (p.poiLat || p.poiLng)){
+      if(p.poiLng < w) w = p.poiLng; if(p.poiLng > e) e = p.poiLng;
+      if(p.poiLat < s) s = p.poiLat; if(p.poiLat > n) n = p.poiLat;
+    }
+  });
+  bounds = Cesium.Rectangle.fromDegrees(w, s, e, n);
+
+  const poiCount = wps.filter(p => p.isPoi && (p.poiLat || p.poiLng)).length;
+  const photoCount = wps.filter(p => p.actions && p.actions.includes('takePhoto')).length;
+  statsEl.textContent =
+    `${wps.length} точек · ${photoCount} 📷 · ${poiCount} POI · ` +
+    (isFinite(minH) && isFinite(maxH) ? `H ${Math.round(minH)}–${Math.round(maxH)} м` : '');
+}
+
+    function fitToBounds(){
+  if(!bounds) return;
+
+  const centerLon = (bounds.west + bounds.east) / 2 * 180 / Math.PI;
+  const centerLat = (bounds.south + bounds.north) / 2 * 180 / Math.PI;
+
+  const diag = Math.max(
+    Cesium.Cartesian3.distance(
+      Cesium.Cartesian3.fromRadians(bounds.west, bounds.south, 0),
+      Cesium.Cartesian3.fromRadians(bounds.east, bounds.north, 0)
+    ),
+    200
+  );
+  const height = diag * 2.5;
+
+  // ★ ОДИН плавный полёт сразу в финальную позицию — без complete/lookAt
+  viewer.camera.flyTo({
+    destination: Cesium.Cartesian3.fromDegrees(centerLon, centerLat, height),
+    duration: 1.8,
+    orientation: {
+      heading: 0,
+      pitch: Cesium.Math.toRadians(-85),   // почти вертикально — маршрут по центру
+      roll: 0,
+    },
+  });
+}
+
+    /* ---------- 5. Загрузка ---------- */
+    async function handleFile(file){
+      if(!file) return;
+      if(!/\.kmz$/i.test(file.name)){
+        statusEl.textContent = 'Нужен .kmz';
+        statusEl.className = 'kmz-status mono err';
+        return;
+      }
+      statusEl.textContent = 'Читаем ' + file.name;
+      statusEl.className = 'kmz-status mono';
+      loadingEl.hidden = false;
+      fitBtn.disabled = true;
+      clearBtn.disabled = true;
+      clearScene();
+
+      const guard = setTimeout(() => {
+        loadingEl.hidden = true;
+        statusEl.textContent = 'Таймаут: файл повреждён или слишком большой';
+        statusEl.className = 'kmz-status mono err';
+      }, 10000);
+
+      try{
+        const raw = await readKmz(file);
+        data = parseMission(raw);
+        console.log('[kmz] распарсено:', data);
+        if(!data.waypoints.length){
+          throw new Error('Точки не найдены. Смотри консоль — структура KMZ не распознана.');
+        }
+        drawMission(data);
+        fitBtn.disabled = false;
+        clearBtn.disabled = false;
+        statusEl.textContent = 'OK: ' + data.name + ' (' + data.waypoints.length + ' точек)';
+        statusEl.className = 'kmz-status mono ok';
+        if(bounds){
+           fitToBounds();
+        }
+      } catch(err){
+        console.error('[kmz]', err);
+        statusEl.textContent = 'Ошибка: ' + err.message;
+        statusEl.className = 'kmz-status mono err';
+      } finally {
+        clearTimeout(guard);
+        loadingEl.hidden = true;
+      }
+    }
+
+    /* ---------- 6. UI ---------- */
+    input.addEventListener('change', e => {
+      const f = e.target.files && e.target.files[0];
+      handleFile(f);
+      e.target.value = '';
+    });
+
+    ['dragenter','dragover'].forEach(ev =>
+      drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('drag'); })
+    );
+    ['dragleave','drop'].forEach(ev =>
+      drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('drag'); })
+    );
+    drop.addEventListener('drop', e => handleFile(e.dataTransfer.files && e.dataTransfer.files[0]));
+
+    fitBtn.addEventListener('click', fitToBounds);
+    clearBtn.addEventListener('click', () => {
+      clearScene();
+      data = null;
+      statusEl.textContent = 'Файл не загружен';
+      statusEl.className = 'kmz-status mono';
+      viewer.camera.setView({
+        destination: Cesium.Cartesian3.fromDegrees(90, 60, 17000000)
+      });
+    });
+
+    const ro = new ResizeObserver(() => { try { viewer.resize(); } catch(_){} });
+    ro.observe(container);
+
+    /* ---------- 7. Tooltip при наведении ---------- */
+const tooltipEl = document.getElementById('kmzTooltip');
+const handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
+let hoveredEntity = null;
+
+handler.setInputAction((movement) => {
+  const picked = viewer.scene.pick(movement.endPosition);
+  
+  // Проверяем, что это наша точка (есть properties с данными)
+  let pointData = null;
+  if(picked && picked.id){
+    const entity = picked.id;
+    if(entity.properties && entity.properties.getValue){
+      try {
+        pointData = entity.properties.getValue(Cesium.JulianDate.now());
+      } catch(_) {}
+    }
+  }
+  
+  if(!pointData || pointData.isPoi){
+    tooltipEl.hidden = true;
+    hoveredEntity = null;
+    return;
+  }
+  
+  // Заполняем tooltip
+  const actions = Array.isArray(pointData.actions) ? pointData.actions : [];
+  const actionText = [];
+  if(actions.includes('takePhoto')) actionText.push('📷 Фото');
+  if(actions.includes('gimbalRotate')) actionText.push('🎥 Гимбал');
+  if(actions.includes('startRecord')) actionText.push('⏺ Запись');
+  
+  const gimbal = pointData.gimbalPitch;
+  const gimbalText = (gimbal != null && !isNaN(gimbal))
+    ? `${gimbal.toFixed(0)}°` 
+    : '—';
+  
+  tooltipEl.innerHTML = `
+    <div class="tt-title">Точка ${pointData.idx}</div>
+    <div class="tt-row"><span class="tt-label">Высота</span><span class="tt-val">${Math.round(pointData.alt || 0)} м</span></div>
+    <div class="tt-row"><span class="tt-label">Скорость</span><span class="tt-val">${(pointData.speed || 0).toFixed(1)} м/с</span></div>
+    <div class="tt-row"><span class="tt-label">Курс</span><span class="tt-val">${pointData.headingMode || '—'}</span></div>
+    <div class="tt-row"><span class="tt-label">Наклон</span><span class="tt-val">${gimbalText}</span></div>
+    <div class="tt-row"><span class="tt-label">Поворот</span><span class="tt-val">${pointData.turnMode || '—'}</span></div>
+    ${actionText.length ? `<div class="tt-badge">${actionText.join(' · ')}</div>` : ''}
+  `;
+  tooltipEl.hidden = false;
+  
+  // Позиционируем у курсора
+  const rect = container.getBoundingClientRect();
+  let x = movement.endPosition.x + 16;
+  let y = movement.endPosition.y + 16;
+  // Не даём вылезти за пределы
+  const ttW = tooltipEl.offsetWidth || 220;
+  const ttH = tooltipEl.offsetHeight || 160;
+  if(x + ttW > rect.width) x = movement.endPosition.x - ttW - 16;
+  if(y + ttH > rect.height) y = movement.endPosition.y - ttH - 16;
+  tooltipEl.style.left = x + 'px';
+  tooltipEl.style.top = y + 'px';
+  
+  hoveredEntity = picked.id;
+}, Cesium.ScreenSpaceEventType.MOUSE_MOVE);
+
+// Курсор-рука над точками
+handler.setInputAction(() => {
+  tooltipEl.hidden = true;
+}, Cesium.ScreenSpaceEventType.LEFT_DOWN);
+
+    console.log('[kmz] Cesium готов');
+  }
+})();
+</script>
+
 </body>
 </html>
