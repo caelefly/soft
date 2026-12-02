@@ -889,8 +889,9 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
   border-radius:14px;
   overflow:hidden;
   background:#060b12;
-  /* ВАЖНО: явная высота вместо aspect-ratio — Cesium читает clientHeight при init */
   height:clamp(360px, 56vh, 620px);
+  /* ★ Для мобильных — используем dvh (dynamic viewport height) */
+  height:clamp(360px, 56dvh, 620px);
 }
 
 .kmz-tooltip{
@@ -976,7 +977,10 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
 .kmz-legend-r{margin-left:auto;color:var(--cy)}
 
 @media (max-width:600px){
-  .kmz-stage{aspect-ratio:4/3}
+  .kmz-stage{
+    aspect-ratio: auto;              /* ★ убираем 4/3 */
+    height: clamp(300px, 60dvh, 500px); /* ★ адаптивная высота */
+  }
   .kmz-toolbar{gap:8px}
   .kmz-drop{min-width:100%}
 }
@@ -1151,7 +1155,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
           </svg>
           К маршруту
         </button>
-        <button class="btn btn-g btn-s" id="kmzClear" disabled>Сбросить</button>
+        <button class="btn btn-g btn-s" id="kmzClear">Сбросить</button>
       </div>
 
       <div class="kmz-stage">
@@ -2648,7 +2652,6 @@ const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
       entities = [];
       bounds = null;
       fitBtn.disabled = true;
-      clearBtn.disabled = true;
       statsEl.textContent = '';
     }
 
