@@ -2679,8 +2679,8 @@ const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
     `${wps.length} точек · ${photoCount} 📷 · ${poiCount} POI · ` +
     (isFinite(minH) && isFinite(maxH) ? `H ${Math.round(minH)}–${Math.round(maxH)} м` : '');
 }
-
-    function fitToBounds(){
+                            // **********************************************************************************************************************************************************************
+    function fitToBounds(){ // **********************************************************************************************************************************************************************
       if(!bounds) {
         console.warn('[kmz] bounds не установлен');
         return;
