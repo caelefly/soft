@@ -1128,12 +1128,13 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
           К маршруту
         </button>
         <button class="btn btn-g btn-s" id="kmzClear">Сбросить</button>
+		<button class="btn btn-g btn-s" id="btnToggleTerrain">3D рельеф</button>
       </div>
 
       <div class="kmz-stage">
         <div id="cesiumContainer" class="cesium-container"></div>
 		<div id="kmzTooltip" class="kmz-tooltip" hidden></div>
-        <div class="kmz-hint mono" id="kmzHint">Нажмите и тяните для вращения, колесо — зум</div>
+        <div class="kmz-hint mono" id="kmzHint">Нажмите и тяните для вращения, колесо - зум, поворот 3Д</div>
         <div class="kmz-loading" id="kmzLoading" hidden>
           <span class="kmz-spin"></span>
           <span class="mono">Парсим KML…</span>
@@ -2264,6 +2265,9 @@ if (heroShot) heroShot.addEventListener('click', () => {
     let entities = [];
     let bounds = null;
     let data = null;
+	let isTerrainEnabled = false;
+    let originalWaypoints = [];
+    let terrainProviderWorld = null;
     async function readKmz(file){
   const buf = await file.arrayBuffer();
   const bytes = new Uint8Array(buf);
@@ -2384,7 +2388,8 @@ if (heroShot) heroShot.addEventListener('click', () => {
       return coords.map(c => ({
         lon: c.lon, lat: c.lat,
         alt, speed, turnMode, headingMode,
-        isPoi, poiLat, poiLng, poiAlt
+        isPoi, poiLat, poiLng, poiAlt,
+		terrainHeight: 0
       }));
     }
 
@@ -2482,7 +2487,8 @@ const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
   isPoi, poiLat, poiLng, poiAlt,
   actions,
   gimbalPitch,
-  idx: i + 1
+  idx: i + 1,
+  terrainHeight: 0
 });
   });
   
@@ -2557,31 +2563,35 @@ const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
       }),
     }
   }));
-  wps.forEach(w => {
-    if(!w.alt || w.alt <= 0) return;
-    entities.push(viewer.entities.add({
-      polyline: {
-        positions: [
-          Cesium.Cartesian3.fromDegrees(w.lon, w.lat, 0),
-          Cesium.Cartesian3.fromDegrees(w.lon, w.lat, w.alt),
-        ],
-        width: 1.5,
-        material: new Cesium.PolylineDashMaterialProperty({
-          color: Cesium.Color.fromCssColorString('#38e1ff').withAlpha(0.55),
-          dashLength: 6,
-        }),
-      }
-    }));
-    entities.push(viewer.entities.add({
-      position: Cesium.Cartesian3.fromDegrees(w.lon, w.lat, 0),
-      point: {
-        pixelSize: 5,
-        color: Cesium.Color.fromCssColorString('#38e1ff').withAlpha(0.6),
-        outlineColor: Cesium.Color.BLACK.withAlpha(0.4),
-        outlineWidth: 1,
-      }
-    }));
-  });
+      wps.forEach(w => {
+      if (w.alt == null) return; 
+      
+      const groundZ = w.terrainHeight ?? 0; 
+
+      entities.push(viewer.entities.add({
+        polyline: {
+          positions: [
+            Cesium.Cartesian3.fromDegrees(w.lon, w.lat, groundZ), 
+            Cesium.Cartesian3.fromDegrees(w.lon, w.lat, w.alt),
+          ],
+          width: 1.5,
+          material: new Cesium.PolylineDashMaterialProperty({
+            color: Cesium.Color.fromCssColorString('#38e1ff').withAlpha(0.55),
+            dashLength: 6,
+          }),
+        }
+      }));
+      
+      entities.push(viewer.entities.add({
+        position: Cesium.Cartesian3.fromDegrees(w.lon, w.lat, groundZ),
+        point: {
+          pixelSize: 5,
+          color: Cesium.Color.fromCssColorString('#38e1ff').withAlpha(0.6),
+          outlineColor: Cesium.Color.BLACK.withAlpha(0.4),
+          outlineWidth: 1,
+        }
+      }));
+    });
   const hasPoi = wps.some(w => w.isPoi && (w.poiLat || w.poiLng));
   if(hasPoi){
     wps.forEach(w => {
@@ -2671,29 +2681,33 @@ const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
 }
 
     function fitToBounds(){
-  if(!bounds) return;
+      if(!bounds) {
+        console.warn('[kmz] bounds не установлен');
+        return;
+      }
 
-  const centerLon = (bounds.west + bounds.east) / 2 * 180 / Math.PI;
-  const centerLat = (bounds.south + bounds.north) / 2 * 180 / Math.PI;
-
-  const diag = Math.max(
-    Cesium.Cartesian3.distance(
-      Cesium.Cartesian3.fromRadians(bounds.west, bounds.south, 0),
-      Cesium.Cartesian3.fromRadians(bounds.east, bounds.north, 0)
-    ),
-    200
-  );
-  const height = diag * 2.5;
-  viewer.camera.flyTo({
-    destination: Cesium.Cartesian3.fromDegrees(centerLon, centerLat, height),
-    duration: 1.8,
-    orientation: {
-      heading: 0,
-      pitch: Cesium.Math.toRadians(-85),
-      roll: 0,
-    },
-  });
-}
+      console.log('[kmz] fitToBounds вызван, bounds:', bounds);
+      const wasDepthTestEnabled = viewer.scene.globe.depthTestAgainstTerrain;
+      viewer.scene.globe.depthTestAgainstTerrain = false;
+      viewer.camera.flyTo({
+        destination: bounds,
+        orientation: {
+          heading: Cesium.Math.toRadians(0),
+          pitch: Cesium.Math.toRadians(-90), 
+          roll: 0.0
+        },
+        duration: 2.0,
+        complete: () => {
+          viewer.scene.globe.depthTestAgainstTerrain = wasDepthTestEnabled;
+          console.log('[kmz] flyTo завершён');
+        },
+        cancel: () => {
+          viewer.scene.globe.depthTestAgainstTerrain = wasDepthTestEnabled;
+          console.warn('[kmz] flyTo отменён');
+        }
+      });
+    }
+	
     async function handleFile(file){
       if(!file) return;
       if(!/\.kmz$/i.test(file.name)){
@@ -2753,15 +2767,160 @@ const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
     drop.addEventListener('drop', e => handleFile(e.dataTransfer.files && e.dataTransfer.files[0]));
 
     fitBtn.addEventListener('click', fitToBounds);
-    clearBtn.addEventListener('click', () => {
+        clearBtn.addEventListener('click', () => {
+      
+      if (isTerrainEnabled) {
+        revertToOriginalHeights();
+      }
+      
       clearScene();
       data = null;
+      originalWaypoints = [];
+      
       statusEl.textContent = 'Файл не загружен';
       statusEl.className = 'kmz-status mono';
+      
+      const btnTerrain = document.getElementById('btnToggleTerrain') || 
+                         Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('3D рельеф'));
+      if (btnTerrain) {
+        btnTerrain.textContent = '3D рельеф';
+        btnTerrain.classList.remove('active');
+      }
+      
       viewer.camera.setView({
         destination: Cesium.Cartesian3.fromDegrees(90, 60, 17000000)
       });
     });
+
+    // ============================================================
+    //                 ЛОГИКА 3D РЕЛЬЕФА
+    // ============================================================
+    
+        async function applyTerrainHeights() {
+      if (!data || !data.waypoints.length) return;
+
+      statusEl.textContent = 'Опрос высот рельефа...';
+      loadingEl.hidden = false;
+
+      try {
+        
+        const cartographics = data.waypoints.map(w => 
+          Cesium.Cartographic.fromDegrees(w.lon, w.lat, w.alt || 0)
+        );
+
+        const chunkSize = 500;
+        for (let i = 0; i < cartographics.length; i += chunkSize) {
+          await Cesium.sampleTerrainMostDetailed(viewer.terrainProvider, cartographics.slice(i, i + chunkSize));
+        }
+
+        const takeoffTerrainHeight = cartographics[0].height || 0;
+        const safetyClearance = 25; 
+
+        data.waypoints.forEach((w, i) => {
+          const currentTerrainHeight = cartographics[i].height || 0;
+          
+          w.terrainHeight = currentTerrainHeight;
+
+          let newAlt = takeoffTerrainHeight + (w.alt || 0);
+
+          if (currentTerrainHeight + safetyClearance > newAlt) {
+            newAlt = currentTerrainHeight + safetyClearance;
+          }
+
+          w.alt = newAlt;
+        });
+        clearScene();
+        drawMission(data);
+        
+        isTerrainEnabled = true;
+		fitBtn.disabled = false;
+        statusEl.textContent = `Рельеф: ВКЛ. Взлет: ${takeoffTerrainHeight.toFixed(0)}м | Профиль сохранен`;
+        statusEl.className = 'kmz-status mono ok';
+
+      } catch (err) {
+        console.error('[terrain] Ошибка:', err);
+        statusEl.textContent = 'Ошибка рельефа: ' + err.message;
+        statusEl.className = 'kmz-status mono err';
+      } finally {
+        loadingEl.hidden = true;
+      }
+    }
+
+    function revertToOriginalHeights() {
+      if (originalWaypoints.length > 0 && data) {
+        data.waypoints.forEach((w, i) => {
+          w.alt = originalWaypoints[i].alt;
+          w.terrainHeight = originalWaypoints[i].terrainHeight ?? 0;
+        });
+      } else if (data) {
+        
+        data.waypoints.forEach(w => { w.terrainHeight = 0; });
+      }
+      viewer.terrainProvider = new Cesium.EllipsoidTerrainProvider();
+      viewer.scene.globe.depthTestAgainstTerrain = true;
+      
+      clearScene();
+      drawMission(data);
+      
+      isTerrainEnabled = false;
+	  fitBtn.disabled = false;
+      statusEl.textContent = 'Рельеф: ВЫКЛ. Исходные высоты.';
+      statusEl.className = 'kmz-status mono';
+    }
+
+    async function toggleTerrain() {
+      if (!data || !data.waypoints.length) {
+        statusEl.textContent = 'Сначала загрузите KMZ-файл';
+        statusEl.className = 'kmz-status mono err';
+        return;
+      }
+      const btn = document.getElementById('btnToggleTerrain') || 
+                  Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('3D рельеф'));
+      
+      if (btn) btn.disabled = true;
+
+      if (!isTerrainEnabled) {
+        
+        if (originalWaypoints.length === 0) {
+          originalWaypoints = data.waypoints.map(w => ({ ...w }));
+        }
+
+        statusEl.textContent = 'Загрузка 3D рельефа...';
+        try {
+          if (!terrainProviderWorld) {
+            terrainProviderWorld = await Cesium.ArcGISTiledElevationTerrainProvider.fromUrl(
+              'https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer'
+            );
+          }
+          
+          viewer.terrainProvider = terrainProviderWorld;
+          viewer.scene.globe.depthTestAgainstTerrain = true;
+          
+          await applyTerrainHeights();
+          if (btn) {
+            btn.textContent = 'Рельеф: ВКЛ';
+            btn.classList.add('active');
+          }
+        } catch (e) {
+          console.error('[terrain] Не удалось загрузить рельеф:', e);
+          statusEl.textContent = 'Ошибка загрузки рельефа';
+        }
+      } else {
+        // ВЫКЛЮЧЕНИЕ
+        revertToOriginalHeights();
+        if (btn) {
+          btn.textContent = '3D рельеф';
+          btn.classList.remove('active');
+        }
+      }
+      
+      if (btn) btn.disabled = false;
+    }
+    const btnTerrain = document.getElementById('btnToggleTerrain') || 
+                       Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('3D рельеф'));
+    if (btnTerrain) {
+      btnTerrain.addEventListener('click', toggleTerrain);
+    }
 
     const ro = new ResizeObserver(() => { try { viewer.resize(); } catch(_){} });
     ro.observe(container);
