@@ -1,15 +1,11 @@
 <!doctype html>
 <html lang="ru">
 <head>
-
-<!-- Cesium 1.107 — та же версия, что в вашем рабочем Cesium_FLY.html -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.107/Build/Cesium/Widgets/widgets.css"/>
 <script>
-  // ОБЯЗАТЕЛЬНО до Cesium.js — иначе будут 'Failed to load workers'
   window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.107/Build/Cesium/';
 </script>
 <script src="https://cdn.jsdelivr.net/npm/cesium@1.107/Build/Cesium/Cesium.js"></script>
-<!-- JSZip для распаковки KMZ -->
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 
 <meta charset="utf-8">
@@ -180,7 +176,7 @@ h1{font-size:clamp(34px,5.1vw,60px);line-height:1.04;letter-spacing:-.035em;font
   .hero-facts{grid-template-columns:repeat(2,1fr)}
 }
 
-/* ============ HERO ICON (без рамки) ============ */
+/* ============ HERO ICON ============ */
 .hero-icon{
   display:block;
   margin: 0 0 22px;
@@ -212,7 +208,6 @@ h2{font-size:clamp(26px,3.5vw,42px);letter-spacing:-.03em;line-height:1.1;margin
 .head{margin-bottom:40px}
 
 /* ============ SECTION DIVIDER ============ */
-/* разделитель только для крупных секций */
 section#features::before{
   top:38px;
 }
@@ -232,8 +227,6 @@ section#specs::before{
     transparent 100%);
   pointer-events:none;
 }
-
-/* на мобильных — чуть короче, чтобы не «резало» глаз */
 @media (max-width:600px){
   section#features::before,
   section#sim::before,
@@ -314,7 +307,7 @@ section#specs::before{
   .sim-hud .pill .k{display:none}
 }
 
-/* ============ GALLERY (из примера) ============ */
+/* ============ GALLERY ============ */
 .gal-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .gal-nav{margin-left:auto;display:flex;gap:8px}
 .rnd{width:44px;height:44px;border:1px solid var(--line-2);border-radius:50%;display:grid;place-items:center;
@@ -359,7 +352,6 @@ section#specs::before{
 .dl-meta{margin-top:16px;display:grid;gap:6px;font-family:var(--mono);font-size:11px;color:var(--ink-mute)}
 .dl-meta div{display:flex;justify-content:space-between;gap:10px}
 .dl-meta b{color:var(--ink-dim);font-weight:500}
-/* trust-строки в панели скачивания */
 .trust{
   list-style:none;
   margin:16px 0 0;
@@ -389,8 +381,6 @@ section#specs::before{
   filter:drop-shadow(0 0 4px rgba(56,225,255,.35));
 }
 .trust li span{ letter-spacing:-.005em; }
-
-/* тонкая анимация появления — в тон остальному сайту */
 .js .dl-panel[data-reveal].in .trust li{
   animation:trustIn .5s cubic-bezier(.2,.8,.3,1) backwards;
 }
@@ -401,14 +391,10 @@ section#specs::before{
   from{ opacity:0; transform:translateX(-6px); }
   to  { opacity:1; transform:none; }
 }
-
-/* на мобильных — чуть компактнее */
 @media (max-width:600px){
   .trust{ margin-top:14px; padding-top:12px; gap:8px; }
   .trust li{ font-size:12.5px; }
 }
-
-/* ============ CONTACT ============ */
 section#contact::before{
   content:"";
   position:absolute;
@@ -513,8 +499,6 @@ section#contact::before{
   cursor:pointer;
 }
 .cf-field select option{ background:#0a1120; color:var(--ink); }
-
-/* ошибки полей */
 .cf-field input[aria-invalid="true"],
 .cf-field textarea[aria-invalid="true"],
 .cf-field select[aria-invalid="true"]{
@@ -546,8 +530,6 @@ section#contact::before{
   flex:1;
   min-width:180px;
 }
-
-/* состояния отправки */
 .contact-form [data-fs-submit-btn][disabled]{
   opacity:.65;
   cursor:progress;
@@ -565,7 +547,6 @@ section#contact::before{
   font-size:14px;
   color:#d6ffe8;
   backdrop-filter:blur(8px);
-  /* плавность */
   opacity:0;
   transform:translateY(-6px);
   transition:opacity .35s ease, transform .35s ease;
@@ -595,8 +576,6 @@ section#contact::before{
   font-size:13px;
   line-height:1.45;
 }
-
-
 .cf-error-global{
   display:none;
   margin-top:14px;
@@ -608,8 +587,6 @@ section#contact::before{
   font-size:13.5px;
 }
 .cf-error-global:not(:empty){ display:block; }
-
-/* сайд-панель */
 .contact-side{
   padding:26px 24px;
   border:1px solid rgba(56,225,255,.22);
@@ -736,7 +713,6 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
   .f-bottom span:last-child{margin-left:0}
   .sim-foot{flex-direction:column;align-items:flex-start}
 }
-/* === Читаемость акцентного текста на мобильных === */
 @media (max-width:720px){
   .grad{
     background:linear-gradient(100deg,var(--cy),#a9f4ff 60%,var(--vi));
@@ -753,7 +729,6 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
   .ico :is(path,circle,rect,line,polyline){stroke-dashoffset:0}
   #terrain{opacity:.35}
 }
-/* === Плашка успеха: форсированный фон === */
 .cf-success[data-fs-active]{
   background:#0f2419 !important;
   color:#d6ffe8 !important;
@@ -890,7 +865,6 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
   overflow:hidden;
   background:#060b12;
   height:clamp(360px, 56vh, 620px);
-  /* ★ Для мобильных — используем dvh (dynamic viewport height) */
   height:clamp(360px, 56dvh, 620px);
 }
 
@@ -978,8 +952,8 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
 
 @media (max-width:600px){
   .kmz-stage{
-    aspect-ratio: auto;              /* ★ убираем 4/3 */
-    height: clamp(300px, 60dvh, 500px); /* ★ адаптивная высота */
+    aspect-ratio: auto;
+    height: clamp(300px, 60dvh, 500px);
   }
   .kmz-toolbar{gap:8px}
   .kmz-drop{min-width:100%}
@@ -1041,7 +1015,6 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
           <span class="chip"><b>PDF / Excel</b> · отчёты</span>
         </div>
       </div>
-	  <!-- ===== ВСТАВЬ СЮДА ===== -->
       <div class="hero-visual" data-reveal style="--d:200ms">
         <button class="app-frame" id="heroShot" aria-label="Открыть скриншот интерфейса">
           <span class="app-bar">
@@ -1062,7 +1035,6 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
           <li><b>40.7</b><span>м · шаг маршрутов</span></li>
         </ul>
       </div>
-      <!-- ===== КОНЕЦ ВСТАВКИ ===== -->
     </div>
   </section>
 
@@ -1272,23 +1244,18 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
     </div>
 
     <div class="contact-wrap">
-      <!-- Убрали action и method, добавили id -->
       <form class="contact-form" id="contactForm" novalidate>
-        
-        <!-- Honeypot от спама (оставляем, это хорошая практика) -->
         <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px">
 
         <div class="cf-row">
           <div class="cf-field">
             <label for="cf-name">Имя</label>
-            <!-- ВАЖНО: name="fi-sender-firstName" -->
             <input id="cf-name" name="fi-sender-firstName" type="text" required
                    autocomplete="name" placeholder="Как к вам обращаться">
             <span class="cf-err" data-fs-error="name"></span>
           </div>
           <div class="cf-field">
             <label for="cf-email">Email</label>
-            <!-- ВАЖНО: name="fi-sender-email" -->
             <input id="cf-email" name="fi-sender-email" type="email" required
                    autocomplete="email" placeholder="you@example.com">
             <span class="cf-err" data-fs-error="email"></span>
@@ -1297,7 +1264,6 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
 
         <div class="cf-field">
           <label for="cf-topic">Тема</label>
-          <!-- ВАЖНО: name="fi-text-topic" -->
           <select id="cf-topic" name="fi-text-topic">
             <option value="Вопрос по приложению">Вопрос по приложению</option>
             <option value="Активация приложения">Активация приложения</option>
@@ -1311,7 +1277,6 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
 
         <div class="cf-field">
           <label for="cf-message">Сообщение</label>
-          <!-- ВАЖНО: name="fi-text-message" -->
           <textarea id="cf-message" name="fi-text-message" rows="6" required
                     placeholder="Введите текст Вашего сообщения..."></textarea>
           <span class="cf-err" data-fs-error="message"></span>
@@ -1319,7 +1284,6 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
 
         <div class="consent">
           <label class="consent__label">
-            <!-- Чекбокс согласия оставляем как есть -->
             <input type="checkbox"
                    id="pd-consent"
                    name="consent"
@@ -1338,8 +1302,6 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
           <p class="consent__error" id="pd-consent-error" role="alert" hidden>
             Без согласия мы не сможем принять обращение - отметьте, пожалуйста, чекбокс.
           </p>
-
-          <!-- Скрытые поля согласия оставляем как есть -->
           <input type="hidden" name="consent_policy_version" value="2026-11-24">
           <input type="hidden" name="consent_timestamp" id="consent-ts" value="">
           <input type="hidden" name="consent_user_agent" id="consent-ua" value="">
@@ -1355,8 +1317,6 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
             <span>Отправить сообщение</span>
           </button>
         </div>
-
-        <!-- Состояния -->
         <div class="cf-success" data-fs-success role="status" aria-live="polite">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                stroke-linecap="round" stroke-linejoin="round">
@@ -1498,7 +1458,7 @@ const clamp = (v,a,b) => v<a?a:v>b?b:v;
 })();
 
 /* ============================================================
-   2. ФИЧИ (SVG с draw-анимацией)
+   2. SVG с draw-анимацией
    ============================================================ */
 const S=(d)=>`<svg viewBox="0 0 24 24">${d}</svg>`;
 const A='pathLength="100"';
@@ -1545,17 +1505,16 @@ document.getElementById('featGrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
   /* ---------- 1. КЭШ ТАЙЛОВ ---------- */
   const TILE = 256;
   const TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-  const tileCache = new Map();          // url -> HTMLImageElement (ready)
-  const tileQueue = [];                 // ожидающие загрузки
+  const tileCache = new Map(); 
+  const tileQueue = [];
   const MAX_PARALLEL = 6;
   let inflight = 0;
-  let layoutId = 0;                     // защита от устаревших onload
-  const pendingOverlay = [];            // какие тайлы дорисовать после load
+  let layoutId = 0;
+  const pendingOverlay = [];
 
   function loadTile(url, px, py, myLayout){
     const cached = tileCache.get(url);
     if(cached){
-      // уже загружен — рисуем сразу
       try { bctx.drawImage(cached, px, py, TILE, TILE); } catch(_) {}
       return;
     }
@@ -1566,7 +1525,6 @@ document.getElementById('featGrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
   function pumpQueue(){
     while(inflight < MAX_PARALLEL && tileQueue.length){
       const job = tileQueue.shift();
-      // устаревший layout — выбрасываем
       if(job.layout !== layoutId) continue;
       inflight++;
       const img = new Image();
@@ -1575,11 +1533,9 @@ document.getElementById('featGrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
       img.loading = 'eager';
       img.onload = () => {
         inflight--;
-        if(job.layout !== layoutId){ pumpQueue(); return; } // layout сменился
+        if(job.layout !== layoutId){ pumpQueue(); return; }
         tileCache.set(job.url, img);
-        // рисуем только если тайл ещё «в кадре» текущего layout
         try { bctx.drawImage(img, job.px, job.py, TILE, TILE); } catch(_) {}
-        // сетка-плейсхолдер больше не нужна — рисуем «шов» сверху для аккуратности
         bctx.strokeStyle = 'rgba(0,0,0,.18)';
         bctx.lineWidth = 1;
         bctx.strokeRect(job.px+.5, job.py+.5, TILE-1, TILE-1);
@@ -1588,7 +1544,6 @@ document.getElementById('featGrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
       img.onerror = () => {
         inflight--;
         if(job.layout === layoutId){
-          // серый плейсхолдер + лёгкая сетка
           bctx.fillStyle = '#1f2f27';
           bctx.fillRect(job.px, job.py, TILE, TILE);
           bctx.strokeStyle = 'rgba(56,225,255,.06)';
@@ -1600,8 +1555,6 @@ document.getElementById('featGrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
       img.src = job.url;
     }
   }
-
-  /* ---------- 2. ГЕОМЕТРИЯ МАРШРУТА ---------- */
   const NP = (()=>{
     const legs=7, x0=.14, x1=.86, y0=.18, y1=.82, a=[];
     for(let i=0;i<legs;i++){
@@ -1634,8 +1587,6 @@ document.getElementById('featGrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
     const gap = legGap * .55;
     photos = [];
     for(let s = gap*.5; s < total; s += gap) photos.push(s);
-
-    // новый layout — инвалидируем устаревшие задачи
     layoutId++;
     tileQueue.length = 0;
 
@@ -1657,8 +1608,6 @@ document.getElementById('featGrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
     const l = segs[segs.length-1];
     return { x:l.b[0], y:l.b[1], ang:0 };
   }
-
-  /* ---------- 3. БАЗОВЫЙ СЛОЙ (тайлы + стрелка N) ---------- */
   function paintBase(){
     const myLayout = layoutId;
     bctx.clearRect(0,0,w,h);
@@ -1678,7 +1627,6 @@ document.getElementById('featGrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
     const offsetX = (w/2) - ((xCenter - startX) * TILE);
     const offsetY = (h/2) - ((yCenter - startY) * TILE);
 
-    // фон на случай медленной сети
     bctx.fillStyle = '#1a2a20';
     bctx.fillRect(0,0,w,h);
 
@@ -1689,7 +1637,6 @@ document.getElementById('featGrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
         const px = offsetX + tx*TILE;
         const py = offsetY + ty*TILE;
 
-        // быстрый плейсхолдер-«шов», пока не пришёл тайл
         bctx.strokeStyle = 'rgba(56,225,255,.05)';
         bctx.lineWidth = 1;
         bctx.strokeRect(px+.5, py+.5, TILE-1, TILE-1);
@@ -1699,19 +1646,14 @@ document.getElementById('featGrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
         loadTile(url, px, py, myLayout);
       }
     }
-
-    // стрелка N — один раз, не на каждый onload
     drawNorth();
   }
 
   function drawNorth(){
-    // тень-подложка
     bctx.fillStyle = 'rgba(0,0,0,.55)';
     bctx.beginPath();
     bctx.arc(w-32, 40, 22, 0, 6.283);
     bctx.fill();
-
-    // красная половина
     bctx.beginPath();
     bctx.moveTo(w-32, 22);
     bctx.lineTo(w-40, 50);
@@ -1719,8 +1661,6 @@ document.getElementById('featGrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
     bctx.closePath();
     bctx.fillStyle = 'rgba(220,60,60,.95)';
     bctx.fill();
-
-    // белая половина
     bctx.beginPath();
     bctx.moveTo(w-32, 22);
     bctx.lineTo(w-24, 50);
@@ -1728,8 +1668,6 @@ document.getElementById('featGrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
     bctx.closePath();
     bctx.fillStyle = 'rgba(245,250,255,.95)';
     bctx.fill();
-
-    // «N»
     bctx.fillStyle = 'rgba(255,255,255,.95)';
     bctx.font = 'bold 12px ui-monospace, monospace';
     bctx.textAlign = 'center';
@@ -1745,7 +1683,6 @@ document.getElementById('featGrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
     const fw = legGap * 2.8;
     const fh = legGap * 3.3;
 
-    /* 4.1 — рамки снимков: одна петля, без двойного ореола */
     ctx.lineWidth = 1;
     for(let i=0;i<photos.length;i++){
       const s = photos[i];
@@ -1764,11 +1701,9 @@ document.getElementById('featGrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
       ctx.restore();
     }
 
-    /* 4.2 — маршрут: halo + жёлтый пунктир (2 прохода вместо 3) */
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
 
-    // единый halo (тёмный, толстый, пунктир)
     ctx.setLineDash([10, 8]);
     ctx.lineWidth = 5;
     ctx.strokeStyle = 'rgba(0,0,0,.5)';
@@ -1776,8 +1711,6 @@ document.getElementById('featGrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
     ctx.moveTo(P[0][0], P[0][1]);
     for(let i=1;i<P.length;i++) ctx.lineTo(P[i][0], P[i][1]);
     ctx.stroke();
-
-    // жёлтый пунктир поверх
     ctx.lineWidth = 2.5;
     ctx.strokeStyle = 'rgba(255,214,10,.95)';
     ctx.beginPath();
@@ -1785,8 +1718,6 @@ document.getElementById('featGrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
     for(let i=1;i<P.length;i++) ctx.lineTo(P[i][0], P[i][1]);
     ctx.stroke();
     ctx.setLineDash([]);
-
-    /* 4.3 — пройденный путь: неон, один path */
     ctx.save();
     ctx.shadowColor = 'rgba(255,214,10,.85)';
     ctx.shadowBlur = 12;
@@ -1807,14 +1738,12 @@ document.getElementById('featGrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
     ctx.stroke();
     ctx.restore();
 
-    /* 4.4 — точки съёмки: одна петля, один ореол */
     const PULSE = 60;
     for(let i=0;i<photos.length;i++){
       const s = photos[i];
       const p = at(s);
       const done = s <= dist;
 
-      // ореол только для свежих снимков
       if(done && dist - s < PULSE){
         const k = (dist - s) / PULSE;
         ctx.beginPath();
@@ -1823,20 +1752,16 @@ document.getElementById('featGrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
         ctx.lineWidth = 1.5;
         ctx.stroke();
       }
-
-      // тёмная обводка точки
       ctx.beginPath();
       ctx.arc(p.x, p.y, done ? 4.5 : 3.5, 0, 6.283);
       ctx.fillStyle = 'rgba(0,0,0,.5)';
       ctx.fill();
 
-      // сама точка
       ctx.beginPath();
       ctx.arc(p.x, p.y, done ? 3.2 : 2.4, 0, 6.283);
       ctx.fillStyle = done ? '#ffffff' : 'rgba(200,230,255,.85)';
       ctx.fill();
 
-      // яркая сердцевина только для снятых
       if(done){
         ctx.beginPath();
         ctx.arc(p.x, p.y, 1.6, 0, 6.283);
@@ -1845,7 +1770,6 @@ document.getElementById('featGrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
       }
     }
 
-    /* 4.5 — дрон */
     const d = at(dist);
     ctx.save();
     ctx.translate(d.x, d.y);
@@ -1869,18 +1793,17 @@ document.getElementById('featGrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
     ctx.beginPath(); ctx.arc(0,0,3.8,0,6.283); ctx.fill();
     ctx.restore();
 
-    /* 4.6 — уголки кадра */
     ctx.strokeStyle = 'rgba(56,225,255,.35)';
     ctx.lineWidth = 1.2;
     const m=8, L=16;
     ctx.beginPath();
-    // левый-верх
+    
     ctx.moveTo(m+L,m); ctx.lineTo(m,m); ctx.lineTo(m,m+L);
-    // правый-верх
+    
     ctx.moveTo(w-m-L,m); ctx.lineTo(w-m,m); ctx.lineTo(w-m,m+L);
-    // левый-низ
+    
     ctx.moveTo(m+L,h-m); ctx.lineTo(m,h-m); ctx.lineTo(m,h-m-L);
-    // правый-низ
+    
     ctx.moveTo(w-m-L,h-m); ctx.lineTo(w-m,h-m); ctx.lineTo(w-m,h-m-L);
     ctx.stroke();
   }
@@ -1892,25 +1815,20 @@ document.getElementById('featGrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
   const elShots = document.getElementById('simShots');
   const elPct = document.getElementById('simPct');
   const elBar = document.getElementById('simBar');
-
-  // целевые/текущие значения (lerp)
   const hudState = { alt:120, gsd:2.41, spd:8.4 };
   let hudT = 0;
 
   function hud(dist, ts){
-    // целевые значения «плывут» медленно и монотонно, а не синусом каждые 110мс
     const phase = ts / 1000;
     const tgtAlt = 120 + Math.sin(phase * 0.37) * 3.0;
     const tgtGsd = 2.40 + Math.sin(phase * 0.29 + 1.1) * 0.06;
     const tgtSpd = 8.4  + Math.sin(phase * 0.41 + 0.4) * 0.35;
 
-    // lerp — плавно догоняем
     const k = 0.08;
     hudState.alt += (tgtAlt - hudState.alt) * k;
     hudState.gsd += (tgtGsd - hudState.gsd) * k;
     hudState.spd += (tgtSpd - hudState.spd) * k;
 
-    // обновляем DOM не чаще 6 раз/сек
     if(ts - hudT < 160) return;
     hudT = ts;
 
@@ -1949,7 +1867,6 @@ document.getElementById('featGrid').innerHTML=FEATURES.map(([t,d,ic],i)=>`
     raf = requestAnimationFrame(loop);
   }
 
-  // ресайз — дебаунс 200мс, чтобы не плодить layout’ы при drag окна
   let rzT = 0;
   addEventListener('resize', ()=>{
     clearTimeout(rzT);
@@ -2063,7 +1980,6 @@ document.querySelectorAll('.card').forEach(el=>{
   });
 });
 
-/* HERO → LIGHTBOX */
 const heroShot = document.getElementById('heroShot');
 if (heroShot) heroShot.addEventListener('click', () => {
   lbBox.innerHTML = '<img src="screenshots/main-view.gif" alt="Интерфейс CaeleFly — планировщик миссий" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">';
@@ -2075,24 +1991,20 @@ if (heroShot) heroShot.addEventListener('click', () => {
 })();
 </script>
 
-<!-- Подключаем SDK Forminit (лучше поставить перед своим скриптом в <head> или перед </body>) -->
 <script src="https://forminit.com/sdk/v1/forminit.js"></script>
-<!-- Форма обратной связи -->
+
 <script>
 (function contactFormForminit(){
   'use strict';
   
-  // 1. Инициализация
   const forminit = new Forminit();
-  const FORM_ID = 'nilrk8xoeo3'; // ← Твой ID со скриншота
+  const FORM_ID = 'nilrk8xoeo3'; 
 
   const form = document.getElementById('contactForm');
   if(!form){
     console.warn('[contact] Форма #contactForm не найдена');
     return;
   }
-
-  // 2. Получаем элементы формы по НОВЫМ именам
   const nameEl      = form.querySelector('[name="fi-sender-firstName"]');
   const emailEl     = form.querySelector('[name="fi-sender-email"]');
   const msgEl       = form.querySelector('[name="fi-text-message"]');
@@ -2104,8 +2016,6 @@ if (heroShot) heroShot.addEventListener('click', () => {
   const errorGlobal = form.querySelector('.cf-error-global');
 
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-  /* ---- Логика с чекбоксом согласия ---- */
   if(cb){
     cb.addEventListener('change', () => {
       if(cb.checked){
@@ -2121,16 +2031,12 @@ if (heroShot) heroShot.addEventListener('click', () => {
       }
     });
   }
-
-  /* ---- Очистка ошибок ---- */
   function clearErrors(){
     [nameEl, emailEl, msgEl].forEach(el => el && el.removeAttribute('aria-invalid'));
     if(cb) cb.removeAttribute('aria-invalid');
     if(err) err.hidden = true;
     if(errorGlobal) errorGlobal.textContent = '';
   }
-
-  /* ---- Валидация ---- */
   function validate(){
     clearErrors();
     let firstBad = null;
@@ -2161,7 +2067,6 @@ if (heroShot) heroShot.addEventListener('click', () => {
     return true;
   }
 
-  /* ---- Отправка ---- */
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
@@ -2177,13 +2082,12 @@ if (heroShot) heroShot.addEventListener('click', () => {
     try {
       const formData = new FormData(form);
       
-      // Отправляем через SDK Forminit
       const { data, error } = await forminit.submit(FORM_ID, formData);
 
       if (error) {
         if(errorGlobal) errorGlobal.textContent = error.message || 'Не удалось отправить сообщение. Попробуйте позже.';
       } else {
-        // УСПЕХ
+        
         form.reset();
         if(tsEl) tsEl.value = '';
         if(cb)   cb.checked = false;
@@ -2218,8 +2122,6 @@ if (heroShot) heroShot.addEventListener('click', () => {
       if(btn) btn.disabled = false;
     }
   });
-
-  /* Скрытие плашки при новом вводе */
   form.addEventListener('input', () => {
     if(!success) return;
     clearTimeout(form._successTimer);
@@ -2231,10 +2133,7 @@ if (heroShot) heroShot.addEventListener('click', () => {
 </script>
 
 <script>
-/* ============================================================
-   VERSION SYNC — единый источник версии.
-   Меняешь только <body data-version="..."> — остальное обновится.
-   ============================================================ */
+
 (function versionSync(){
   'use strict';
   const body    = document.body;
@@ -2242,16 +2141,16 @@ if (heroShot) heroShot.addEventListener('click', () => {
   if(!version) return;
 
   const repo    = (body.dataset.repo || '').trim();
-  const VER_RAW = version.replace(/^v/i, '');       // "1.3.0.0"
-  const VER_TAG = 'v' + VER_RAW;                    // "v1.3.0.0"
+  const VER_RAW = version.replace(/^v/i, ''); 
+  const VER_TAG = 'v' + VER_RAW;
 
-  // 1) Все элементы с [data-ver]
+  
   document.querySelectorAll('[data-ver]').forEach(el => {
-    // у шапки (класс .ver) — с префиксом "v", у остальных — без
+    
     el.textContent = el.classList.contains('ver') ? VER_TAG : VER_RAW;
   });
 
-  // 2) Кнопки скачивания — собираем URL из repo + version
+  
   if(repo){
     const zip = `CaeleFly.v${VER_RAW}.zip`;
     const url = `https://github.com/${repo}/releases/download/${VER_TAG}/${zip}`;
@@ -2260,7 +2159,6 @@ if (heroShot) heroShot.addEventListener('click', () => {
     });
   }
 
-  // 3) Обновляем _subject формы (опционально)
   const subj = document.querySelector('input[name="_subject"]');
   if(subj){
     subj.value = `CaeleFly v${VER_RAW} — новое сообщение с сайта`;
@@ -2272,7 +2170,7 @@ if (heroShot) heroShot.addEventListener('click', () => {
 
 <script>
 /* ============================================================
-   KMZ → Cesium 3D VIEWER (исправленная версия)
+                 KMZ → Cesium 3D VIEWER
    ============================================================ */
 (function(){
   'use strict';
@@ -2323,8 +2221,7 @@ if (heroShot) heroShot.addEventListener('click', () => {
   }
 
   function boot(container, input, drop, statusEl, fitBtn, clearBtn, loadingEl, statsEl){
-    /* ---------- 1. Viewer ---------- */
-    let viewer;
+   let viewer;
     try {
       Cesium.Ion.defaultAccessToken = '';
       viewer = new Cesium.Viewer(container, {
@@ -2367,8 +2264,6 @@ if (heroShot) heroShot.addEventListener('click', () => {
     let entities = [];
     let bounds = null;
     let data = null;
-
-    /* ---------- 2. Распаковка KMZ ---------- */
     async function readKmz(file){
   const buf = await file.arrayBuffer();
   const bytes = new Uint8Array(buf);
@@ -2399,7 +2294,6 @@ if (heroShot) heroShot.addEventListener('click', () => {
       return { template: null, waylines };
      }
 
-    /* ---------- 3. Парсинг ---------- */
     function localNameOf(el){
       return el.localName || el.nodeName.replace(/^.*:/, '');
     }
@@ -2413,7 +2307,7 @@ if (heroShot) heroShot.addEventListener('click', () => {
   const out = [];
   const target = name.toLowerCase();
   (function walk(node){
-    if(node.nodeType === 1){ // ELEMENT_NODE
+    if(node.nodeType === 1){ 
       const ln = (node.localName || node.nodeName.replace(/^.*:/, '')).toLowerCase();
       if(ln === target) out.push(node);
     }
@@ -2500,12 +2394,11 @@ if (heroShot) heroShot.addEventListener('click', () => {
   const i = s.indexOf('<');
   if(i > 0) s = s.slice(i);
   
-  // 🔍 ДИАГНОСТИКА — покажет реальное начало строки
   console.log('[kmz] parseXmlSafe: длина', s.length, '| первые 200 символов:', JSON.stringify(s.slice(0, 200)));
   
   try {
     const doc = new DOMParser().parseFromString(s, 'text/xml');
-    // 🔍 ДИАГНОСТИКА — покажет, что вернул DOMParser
+    
     const errEl = doc.querySelector('parsererror');
     if(errEl){
       console.error('[kmz] parsererror текст:', errEl.textContent.slice(0, 500));
@@ -2520,13 +2413,12 @@ if (heroShot) heroShot.addEventListener('click', () => {
     function parseWpmlByRegex(wpml){
   const waypoints = [];
   
-  // Разбиваем на Placemark-блоки
   const pmRe = /<Placemark[\s\S]*?<\/Placemark>/g;
   const blocks = wpml.match(pmRe) || [];
   console.log('[kmz] regex нашёл Placemark:', blocks.length);
   
   blocks.forEach((block, i) => {
-    // Координаты: <coordinates>lon,lat</coordinates>
+    
     const cMatch = block.match(/<coordinates>\s*([^<]+?)\s*<\/coordinates>/);
     if(!cMatch) return;
     
@@ -2536,22 +2428,18 @@ if (heroShot) heroShot.addEventListener('click', () => {
     const lat = parseFloat(coordParts[1]);
     if(!Number.isFinite(lon) || !Number.isFinite(lat)) return;
     
-    // Высота: <wpml:executeHeight>120</wpml:executeHeight>
     const altM = block.match(/<[^:>]*:?executeHeight>\s*([\d.]+)\s*</);
     const alt = altM ? parseFloat(altM[1]) : 0;
     
-    // Скорость
     const spdM = block.match(/<[^:>]*:?waypointSpeed>\s*([\d.]+)\s*</);
     const speed = spdM ? parseFloat(spdM[1]) : 0;
     
-    // Режим поворота
     const turnM = block.match(/<[^:>]*:?waypointTurnMode>\s*([^<]+?)\s*</);
     const turnRaw = turnM ? turnM[1] : '';
     let turnMode = 'Стандартный';
     if(turnRaw.includes('Stop')) turnMode = 'Остановка';
     else if(turnRaw.includes('Pass')) turnMode = 'Плавный';
     
-    // Режим курса
     const headM = block.match(/<[^:>]*:?waypointHeadingMode>\s*([^<]+?)\s*</);
     const headRaw = headM ? headM[1] : '';
     let headingMode = 'По маршруту';
@@ -2561,7 +2449,6 @@ if (heroShot) heroShot.addEventListener('click', () => {
     else if(headRaw === 'pointOfInterest') headingMode = 'Точка интереса';
     else if(headRaw) headingMode = headRaw;
     
-    // POI
     let isPoi = false, poiLat = 0, poiLng = 0, poiAlt = 0;
     if(headRaw === 'towardPOI'){
       isPoi = true;
@@ -2579,7 +2466,6 @@ if (heroShot) heroShot.addEventListener('click', () => {
       }
     }
     
-	// ★ Действия в точке (takePhoto, gimbalRotate и т.д.)
 const actions = [];
 const actionRe = /<[^:>]*:?actionActuatorFunc>\s*([^<]+?)\s*</g;
 let am;
@@ -2587,7 +2473,6 @@ while((am = actionRe.exec(block)) !== null){
   actions.push(am[1].trim());
 }
 
-// ★ Наклон камеры (gimbal pitch)
 const gimbalM = block.match(/<[^:>]*:?waypointGimbalPitchAngle>\s*(-?[\d.]+)\s*</)
              || block.match(/<[^:>]*:?gimbalPitchRotateAngle>\s*(-?[\d.]+)\s*</);
 const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
@@ -2601,11 +2486,9 @@ const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
 });
   });
   
-  // Имя миссии
   const nameM = wpml.match(/<name>\s*([^<]+?)\s*<\/name>/);
   const name = nameM ? nameM[1] : 'Миссия';
   
-  // Скорость миссии
   const spdM = wpml.match(/<[^:>]*:?autoFlightSpeed>\s*([\d.]+)\s*</);
   const speed = spdM ? parseFloat(spdM[1]) : null;
   
@@ -2613,15 +2496,12 @@ const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
 }
 
     function parseMission({ template, waylines }){
-  // ★ Если есть waylines — парсим регуляркой (надёжнее DOMParser)
   if(waylines){
     const result = parseWpmlByRegex(waylines);
     if(result.waypoints.length) return result;
     console.warn('[kmz] regex не нашёл точек в waylines, пробуем DOMParser...');
-    // fallback — DOMParser
   }
   
-  // fallback — DOMParser (старая логика)
   const result = {
     name: 'Миссия', speed: null, waypoints: [], source: null,
   };
@@ -2645,8 +2525,6 @@ const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
   result.waypoints.forEach((p, i) => { p.idx = i + 1; });
   return result;
 }
-
-    /* ---------- 4. Рисование ---------- */
     function clearScene(){
       entities.forEach(e => viewer.entities.remove(e));
       entities = [];
@@ -2662,8 +2540,6 @@ const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
   const positions = wps.map(w =>
     Cesium.Cartesian3.fromDegrees(w.lon, w.lat, w.alt || 0)
   );
-
-  // ★ Маршрут: тёмная обводка + жёлтая светящаяся линия
   entities.push(viewer.entities.add({
     polyline: {
       positions,
@@ -2681,8 +2557,6 @@ const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
       }),
     }
   }));
-
-  // ★ Вертикальные вектора от каждой точки к земле
   wps.forEach(w => {
     if(!w.alt || w.alt <= 0) return;
     entities.push(viewer.entities.add({
@@ -2698,7 +2572,6 @@ const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
         }),
       }
     }));
-    // ★ Точка на земле под вектором
     entities.push(viewer.entities.add({
       position: Cesium.Cartesian3.fromDegrees(w.lon, w.lat, 0),
       point: {
@@ -2709,8 +2582,6 @@ const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
       }
     }));
   });
-
-  // ★ POI-линии и маркеры (как было, но с подписями)
   const hasPoi = wps.some(w => w.isPoi && (w.poiLat || w.poiLng));
   if(hasPoi){
     wps.forEach(w => {
@@ -2749,14 +2620,10 @@ const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
       }));
     });
   }
-
-  // ★ Точки маршрута: аккуратные кружки с обводкой
   wps.forEach((w, i) => {
   const hasPhoto = w.actions && w.actions.includes('takePhoto');
   const isFirst = i === 0;
   const isLast = i === wps.length - 1;
-
-  // ★ Все точки — голубые (как в легенде). Старт/финиш выделяем размером и обводкой.
   const color = '#38e1ff';
   const outline = isFirst ? '#22c55e' : isLast ? '#ef4444' : 'rgba(0,0,0,0.85)';
   const outlineW = (isFirst || isLast) ? 3 : 2;
@@ -2782,8 +2649,6 @@ const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
     properties: w,
   }));
 });
-
-  // ★ bounds — с учётом POI
   let w = Infinity, e = -Infinity, s = Infinity, n = -Infinity;
   let minH = Infinity, maxH = -Infinity;
   wps.forEach(p => {
@@ -2819,20 +2684,16 @@ const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
     200
   );
   const height = diag * 2.5;
-
-  // ★ ОДИН плавный полёт сразу в финальную позицию — без complete/lookAt
   viewer.camera.flyTo({
     destination: Cesium.Cartesian3.fromDegrees(centerLon, centerLat, height),
     duration: 1.8,
     orientation: {
       heading: 0,
-      pitch: Cesium.Math.toRadians(-85),   // почти вертикально — маршрут по центру
+      pitch: Cesium.Math.toRadians(-85),
       roll: 0,
     },
   });
 }
-
-    /* ---------- 5. Загрузка ---------- */
     async function handleFile(file){
       if(!file) return;
       if(!/\.kmz$/i.test(file.name)){
@@ -2877,8 +2738,6 @@ const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
         loadingEl.hidden = true;
       }
     }
-
-    /* ---------- 6. UI ---------- */
     input.addEventListener('change', e => {
       const f = e.target.files && e.target.files[0];
       handleFile(f);
@@ -2907,7 +2766,6 @@ const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
     const ro = new ResizeObserver(() => { try { viewer.resize(); } catch(_){} });
     ro.observe(container);
 
-    /* ---------- 7. Tooltip при наведении ---------- */
 const tooltipEl = document.getElementById('kmzTooltip');
 const handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
 let hoveredEntity = null;
@@ -2915,7 +2773,6 @@ let hoveredEntity = null;
 handler.setInputAction((movement) => {
   const picked = viewer.scene.pick(movement.endPosition);
   
-  // Проверяем, что это наша точка (есть properties с данными)
   let pointData = null;
   if(picked && picked.id){
     const entity = picked.id;
@@ -2932,7 +2789,6 @@ handler.setInputAction((movement) => {
     return;
   }
   
-  // Заполняем tooltip
   const actions = Array.isArray(pointData.actions) ? pointData.actions : [];
   const actionText = [];
   if(actions.includes('takePhoto')) actionText.push('📷 Фото');
@@ -2955,11 +2811,10 @@ handler.setInputAction((movement) => {
   `;
   tooltipEl.hidden = false;
   
-  // Позиционируем у курсора
   const rect = container.getBoundingClientRect();
   let x = movement.endPosition.x + 16;
   let y = movement.endPosition.y + 16;
-  // Не даём вылезти за пределы
+  
   const ttW = tooltipEl.offsetWidth || 220;
   const ttH = tooltipEl.offsetHeight || 160;
   if(x + ttW > rect.width) x = movement.endPosition.x - ttW - 16;
@@ -2970,7 +2825,6 @@ handler.setInputAction((movement) => {
   hoveredEntity = picked.id;
 }, Cesium.ScreenSpaceEventType.MOUSE_MOVE);
 
-// Курсор-рука над точками
 handler.setInputAction(() => {
   tooltipEl.hidden = true;
 }, Cesium.ScreenSpaceEventType.LEFT_DOWN);
@@ -2979,6 +2833,5 @@ handler.setInputAction(() => {
   }
 })();
 </script>
-
 </body>
 </html>
