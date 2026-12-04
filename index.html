@@ -2174,6 +2174,8 @@ if (heroShot) heroShot.addEventListener('click', () => {
 })();
 </script>
 
+
+
 <script>
 /* ============================================================
                  KMZ → Cesium 3D VIEWER
@@ -2621,8 +2623,39 @@ entities.push(viewer.entities.add({ polyline: glowLineProps }));
           },
           properties: w,
         }));
+		
+		// Отдельная метка POI, если есть
+  if(w.isPoi && (w.poiLat || w.poiLng)){
+  const poiUnder = w.poiUnderground === true;
+  const poiBaseColor = poiUnder ? '#ef4444' : '#f59e0b';
+  const poiOutline = poiUnder ? '#7f1d1d' : '#000000';
+
+  entities.push(viewer.entities.add({
+    position: Cesium.Cartesian3.fromDegrees(w.poiLng, w.poiLat, w.poiAlt || 0),
+    point: {
+      pixelSize: 14,
+      color: Cesium.Color.fromCssColorString(poiBaseColor),
+      outlineColor: Cesium.Color.fromCssColorString(poiOutline),
+      outlineWidth: 2,
+      disableDepthTestDistance: Number.POSITIVE_INFINITY,
+    },
+    label: {
+      text: 'POI' + (poiUnder ? ' ⚠️' : ''),
+      font: 'bold 11px monospace',
+      fillColor: poiUnder ? Cesium.Color.RED : Cesium.Color.ORANGE,
+      outlineColor: Cesium.Color.BLACK,
+      outlineWidth: 3,
+      pixelOffset: new Cesium.Cartesian2(0, -28),
+      style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+      disableDepthTestDistance: Number.POSITIVE_INFINITY,
+    },
+    properties: { isPoi: true, parentIdx: w.idx }, 
+  }));
+}
+		
       });
 
+     
       // 3.5. Вертикальные линии до земли и проекция
       wps.forEach(w => {
         if (w.alt == null) return; 
@@ -2640,7 +2673,7 @@ entities.push(viewer.entities.add({ polyline: glowLineProps }));
           })
         };
         
-        // Красный цвет при уходе под землю
+        // Красный цвет при уходе под землю ТОЛЬКО если включен рельеф
         if (isTerrainEnabled && w.isUnderground) {
   verticalLineProps.depthFailMaterial = new Cesium.PolylineDashMaterialProperty({
     color: Cesium.Color.RED.withAlpha(0.8),
@@ -2684,9 +2717,8 @@ entities.push(viewer.entities.add({ polyline: glowLineProps }));
         `${wps.length} точек · ${photoCount} 📷 · ${poiCount} POI · ` +
         (isFinite(minH) && isFinite(maxH) ? `H ${Math.round(minH)}–${Math.round(maxH)} м` : '');
     }
-    // **********************************************************************************************************************************************************************
-    // **********************************************************************************************************************************************************************
-	  function fitToBounds(){ 
+                            // **********************************************************************************************************************************************************************
+    function fitToBounds(){ // **********************************************************************************************************************************************************************
       if(!bounds) {
         console.warn('[kmz] bounds не установлен');
         return;
@@ -2845,31 +2877,60 @@ function updateTerrainStatus(takeoffTerrainHeight) {
   loadingEl.hidden = false;
 
   try {
-    const cartographics = data.waypoints.map(w =>
-      Cesium.Cartographic.fromDegrees(w.lon, w.lat, 0)
-    );
+    const allCartographics = [];
+    const waypointIndices = []; 
+    const poiIndices = []; 
+
+    data.waypoints.forEach((w, i) => {
+      waypointIndices.push(allCartographics.length);
+      allCartographics.push(Cesium.Cartographic.fromDegrees(w.lon, w.lat, 0));
+
+      if (w.isPoi && (w.poiLat || w.poiLng)) {
+        poiIndices.push(allCartographics.length);
+        allCartographics.push(Cesium.Cartographic.fromDegrees(w.poiLng, w.poiLat, 0));
+      } else {
+        poiIndices.push(-1);
+      }
+    });
 
     const chunkSize = 500;
-    for (let i = 0; i < cartographics.length; i += chunkSize) {
+    for (let i = 0; i < allCartographics.length; i += chunkSize) {
       await Cesium.sampleTerrainMostDetailed(
         viewer.terrainProvider,
-        cartographics.slice(i, i + chunkSize)
+        allCartographics.slice(i, i + chunkSize)
       );
     }
 
-    const takeoffTerrainHeight = cartographics[0].height ?? 0;
+    const takeoffTerrainHeight = allCartographics[waypointIndices[0]].height ?? 0;
 
     data.waypoints.forEach((w, i) => {
-      const terrainH = (cartographics[i].height !== undefined && cartographics[i].height !== null)
-        ? cartographics[i].height
+      const wpCarto = allCartographics[waypointIndices[i]];
+      const terrainH = (wpCarto.height !== undefined && wpCarto.height !== null)
+        ? wpCarto.height
         : 0;
 
       w.terrainHeight = terrainH;
 
       const absAlt = takeoffTerrainHeight + (w.alt || 0);
-
       w.alt = absAlt;
       w.isUnderground = (absAlt < terrainH);
+
+      const poiIdx = poiIndices[i];
+      if (poiIdx >= 0) {
+        const poiCarto = allCartographics[poiIdx];
+        const poiTerrainH = (poiCarto.height !== undefined && poiCarto.height !== null)
+          ? poiCarto.height
+          : 0;
+
+        w.poiTerrainHeight = poiTerrainH;
+
+        const poiAbsAlt = (w.poiAlt && w.poiAlt > 0)
+          ? poiTerrainH + w.poiAlt
+          : poiTerrainH;
+
+        w.poiAlt = poiAbsAlt;
+        w.poiUnderground = (poiAbsAlt < poiTerrainH);
+      }
     });
 
     isTerrainEnabled = true;
@@ -2889,30 +2950,35 @@ function updateTerrainStatus(takeoffTerrainHeight) {
 }
 
         function revertToOriginalHeights() {
-      if (originalWaypoints.length > 0 && data) {
-        data.waypoints.forEach((w, i) => {
-          w.alt = originalWaypoints[i].alt;
-          w.terrainHeight = originalWaypoints[i].terrainHeight ?? 0;
-          w.isUnderground = originalWaypoints[i].isUnderground ?? false;
-        });
-      } else if (data) {
-        data.waypoints.forEach(w => { 
-          w.terrainHeight = 0;
-          w.isUnderground = false;
-        });
-      }
-      
-      isTerrainEnabled = false;
-      viewer.terrainProvider = new Cesium.EllipsoidTerrainProvider();
-      viewer.scene.globe.depthTestAgainstTerrain = false; 
-      
-      clearScene();
-      drawMission(data);
-      
-      fitBtn.disabled = false;
-      statusEl.textContent = 'Рельеф: ВЫКЛ. Исходные высоты.';
-      statusEl.className = 'kmz-status mono';
-    }
+  if (originalWaypoints.length > 0 && data) {
+    data.waypoints.forEach((w, i) => {
+      w.alt = originalWaypoints[i].alt;
+      w.terrainHeight = originalWaypoints[i].terrainHeight ?? 0;
+      w.isUnderground = originalWaypoints[i].isUnderground ?? false;
+      w.poiAlt = originalWaypoints[i].poiAlt;
+      w.poiTerrainHeight = originalWaypoints[i].poiTerrainHeight ?? 0;
+      w.poiUnderground = originalWaypoints[i].poiUnderground ?? false;
+    });
+  } else if (data) {
+    data.waypoints.forEach(w => {
+      w.terrainHeight = 0;
+      w.isUnderground = false;
+      w.poiTerrainHeight = 0;
+      w.poiUnderground = false;
+    });
+  }
+
+  isTerrainEnabled = false;
+  viewer.terrainProvider = new Cesium.EllipsoidTerrainProvider();
+  viewer.scene.globe.depthTestAgainstTerrain = false;
+
+  clearScene();
+  drawMission(data);
+
+  fitBtn.disabled = false;
+  statusEl.textContent = 'Рельеф: ВЫКЛ. Исходные высоты.';
+  statusEl.className = 'kmz-status mono';
+}
 
     async function toggleTerrain() {
       if (!data || !data.waypoints.length) {
@@ -2952,6 +3018,7 @@ function updateTerrainStatus(takeoffTerrainHeight) {
           statusEl.textContent = 'Ошибка загрузки рельефа';
         }
       } else {
+        
         revertToOriginalHeights();
         if (btn) {
           btn.textContent = '3D рельеф';
@@ -2980,14 +3047,15 @@ handler.setInputAction((movement) => {
   let pointData = null;
   if(picked && picked.id){
     const entity = picked.id;
-    if(entity.properties && entity.properties.getValue){
+    
+    if(entity.point && entity.properties && typeof entity.properties.getValue === 'function'){
       try {
         pointData = entity.properties.getValue(Cesium.JulianDate.now());
       } catch(_) {}
     }
   }
   
-  if(!pointData || pointData.isPoi){
+  if(!pointData || pointData.isPoi === true || !pointData.idx){
     tooltipEl.hidden = true;
     hoveredEntity = null;
     return;
