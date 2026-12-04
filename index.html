@@ -860,12 +860,14 @@ footer{border-top:1px solid var(--line);padding:44px 0 34px;margin-top:30px;back
 .kmz-status.err{color:#ff9090;border-color:rgba(255,110,110,.4)}
 
 .kmz-stage{
-  position:relative;
-  border-radius:14px;
-  overflow:hidden;
-  background:#060b12;
-  height:clamp(360px, 56vh, 620px);
-  height:clamp(360px, 56dvh, 620px);
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #060b12;
+  height: clamp(360px, 56vh, 620px);
+  min-height: 260px;
+  max-height: 90vh;
+  resize: vertical;
 }
 .kmz-stage{
   resize: vertical;
