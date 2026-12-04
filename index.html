@@ -2560,7 +2560,6 @@ const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
         Cesium.Cartesian3.fromDegrees(w.lon, w.lat, w.alt || 0)
       );
 
-      // 1. Основная линия маршрута
       const hasUnderground = wps.some(w => w.isUnderground === true);
 
 const mainLineProps = {
@@ -2589,7 +2588,6 @@ if (isTerrainEnabled && hasUnderground) {
 }
 entities.push(viewer.entities.add({ polyline: glowLineProps }));
 
-      // 3. Отрисовка точек маршрута
       wps.forEach((w, i) => {
         const hasPhoto = w.actions && w.actions.includes('takePhoto');
         const isFirst = i === 0;
@@ -2624,7 +2622,6 @@ entities.push(viewer.entities.add({ polyline: glowLineProps }));
           properties: w,
         }));
 		
-		// Отдельная метка POI, если есть
   if(w.isPoi && (w.poiLat || w.poiLng)){
   const poiUnder = w.poiUnderground === true;
   const poiBaseColor = poiUnder ? '#ef4444' : '#f59e0b';
@@ -2649,14 +2646,12 @@ entities.push(viewer.entities.add({ polyline: glowLineProps }));
       style: Cesium.LabelStyle.FILL_AND_OUTLINE,
       disableDepthTestDistance: Number.POSITIVE_INFINITY,
     },
-    properties: { isPoi: true, parentIdx: w.idx }, 
+    properties: { isPoi: true, parentIdx: w.idx },
   }));
 }
 		
       });
 
-     
-      // 3.5. Вертикальные линии до земли и проекция
       wps.forEach(w => {
         if (w.alt == null) return; 
         const groundZ = w.terrainHeight ?? 0; 
@@ -2673,7 +2668,6 @@ entities.push(viewer.entities.add({ polyline: glowLineProps }));
           })
         };
         
-        // Красный цвет при уходе под землю ТОЛЬКО если включен рельеф
         if (isTerrainEnabled && w.isUnderground) {
   verticalLineProps.depthFailMaterial = new Cesium.PolylineDashMaterialProperty({
     color: Cesium.Color.RED.withAlpha(0.8),
@@ -2683,7 +2677,6 @@ entities.push(viewer.entities.add({ polyline: glowLineProps }));
         
         entities.push(viewer.entities.add({ polyline: verticalLineProps }));
         
-        // Точка проекции на землю
         entities.push(viewer.entities.add({
           position: Cesium.Cartesian3.fromDegrees(w.lon, w.lat, groundZ),
           point: {
@@ -2695,7 +2688,6 @@ entities.push(viewer.entities.add({ polyline: glowLineProps }));
         }));
       });
 
-      // 4. Расчет границ (bounds)
       let w = Infinity, e = -Infinity, s = Infinity, n = -Infinity;
       let minH = Infinity, maxH = -Infinity;
       wps.forEach(p => {
@@ -2710,15 +2702,14 @@ entities.push(viewer.entities.add({ polyline: glowLineProps }));
       });
       bounds = Cesium.Rectangle.fromDegrees(w, s, e, n);
 
-      // 5. Статистика
       const poiCount = wps.filter(p => p.isPoi && (p.poiLat || p.poiLng)).length;
       const photoCount = wps.filter(p => p.actions && p.actions.includes('takePhoto')).length;
       statsEl.textContent =
         `${wps.length} точек · ${photoCount} 📷 · ${poiCount} POI · ` +
         (isFinite(minH) && isFinite(maxH) ? `H ${Math.round(minH)}–${Math.round(maxH)} м` : '');
     }
-                            // **********************************************************************************************************************************************************************
-    function fitToBounds(){ // **********************************************************************************************************************************************************************
+    // **********************************************************************************************************************************************************************
+    function fitToBounds(){ 
       if(!bounds) {
         console.warn('[kmz] bounds не установлен');
         return;
@@ -2878,8 +2869,8 @@ function updateTerrainStatus(takeoffTerrainHeight) {
 
   try {
     const allCartographics = [];
-    const waypointIndices = []; 
-    const poiIndices = []; 
+    const waypointIndices = [];
+    const poiIndices = [];
 
     data.waypoints.forEach((w, i) => {
       waypointIndices.push(allCartographics.length);
@@ -3054,8 +3045,7 @@ handler.setInputAction((movement) => {
       } catch(_) {}
     }
   }
-  
-  if(!pointData || pointData.isPoi === true || !pointData.idx){
+  if(!pointData || !pointData.idx){
     tooltipEl.hidden = true;
     hoveredEntity = null;
     return;
