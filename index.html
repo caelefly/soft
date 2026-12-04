@@ -2548,7 +2548,78 @@ const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
   statsEl.textContent = '';
 }
 
-    function drawMission(mission){
+        function createWaypointIconDataUri(hasPhoto, isUnderground) {
+      if (!hasPhoto && !isUnderground) return null;
+      
+      let svg = '';
+      let width = 0;
+      
+      if (hasPhoto && isUnderground) {
+        width = 52;
+        svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="26" viewBox="0 0 ${width} 26">
+          <!-- Иконка камеры -->
+          <g transform="translate(0, 1)">
+            <rect x="2" y="6" width="20" height="14" rx="3" fill="#0ea5e9" stroke="#0f172a" stroke-width="2"/>
+            <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="#0f172a" stroke-width="2" fill="none"/>
+            <circle cx="12" cy="13" r="4.5" fill="#0f172a"/>
+            <circle cx="12" cy="13" r="2" fill="#38bdf8"/>
+          </g>
+          <!-- Иконка предупреждения -->
+          <g transform="translate(28, 0)">
+            <path d="M13 2L3 20a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L15 2a2 2 0 0 0-2 0z" fill="#ef4444" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M13 9v4.5" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="13" cy="17" r="1.5" fill="#ffffff"/>
+          </g>
+        </svg>`;
+      } else if (hasPhoto) {
+        width = 26;
+        svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="26" viewBox="0 0 ${width} 26">
+          <g transform="translate(1, 1)">
+            <rect x="2" y="6" width="20" height="14" rx="3" fill="#0ea5e9" stroke="#0f172a" stroke-width="2"/>
+            <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="#0f172a" stroke-width="2" fill="none"/>
+            <circle cx="12" cy="13" r="4.5" fill="#0f172a"/>
+            <circle cx="12" cy="13" r="2" fill="#38bdf8"/>
+          </g>
+        </svg>`;
+      } else if (isUnderground) {
+        width = 26;
+        svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="26" viewBox="0 0 ${width} 26">
+          <g transform="translate(1, 1)">
+            <path d="M13 2L3 20a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L15 2a2 2 0 0 0-2 0z" fill="#ef4444" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M13 9v4.5" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="13" cy="17" r="1.5" fill="#ffffff"/>
+          </g>
+        </svg>`;
+      }
+      
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function createPoiIconDataUri(isUnderground) {
+      const fill = isUnderground ? '#ef4444' : '#f59e0b';
+      const stroke = isUnderground ? '#7f1d1d' : '#000000';
+      const width = isUnderground ? 50 : 26;
+      
+      let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="28" viewBox="0 0 ${width} 28">`;
+      
+      svg += `<g transform="translate(${isUnderground ? 0 : 1}, 1)">
+        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+        <circle cx="12" cy="9" r="3" fill="#fff"/>
+      </g>`;
+      
+      if (isUnderground) {
+        svg += `<g transform="translate(26, 2)">
+          <path d="M12 2L3 18a1.5 1.5 0 0 0 1.3 2.2h15.4a1.5 1.5 0 0 0 1.3-2.2L13.3 2a1.5 1.5 0 0 0-2.6 0z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M12 8v3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="12" cy="14" r="1.2" fill="#fff"/>
+        </g>`;
+      }
+      
+      svg += `</svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+        function drawMission(mission){
       const wps = mission.waypoints;
       if(wps.length < 2) throw new Error('В миссии меньше 2 точек');
 
@@ -2562,94 +2633,115 @@ const gimbalPitch = gimbalM ? parseFloat(gimbalM[1]) : null;
 
       const hasUnderground = wps.some(w => w.isUnderground === true);
 
-const mainLineProps = {
-  positions,
-  width: 6,
-  material: Cesium.Color.BLACK.withAlpha(0.6)
-};
-if (isTerrainEnabled && hasUnderground) {
-  mainLineProps.depthFailMaterial = Cesium.Color.RED.withAlpha(0.9);
-}
-entities.push(viewer.entities.add({ polyline: mainLineProps }));
+      const mainLineProps = {
+        positions,
+        width: 6,
+        material: Cesium.Color.BLACK.withAlpha(0.6)
+      };
+      if (isTerrainEnabled && hasUnderground) {
+        mainLineProps.depthFailMaterial = Cesium.Color.RED.withAlpha(0.9);
+      }
+      entities.push(viewer.entities.add({ polyline: mainLineProps }));
 
-const glowLineProps = {
-  positions,
-  width: 2,
-  material: new Cesium.PolylineGlowMaterialProperty({
-    color: Cesium.Color.fromCssColorString('#ffd60a'),
-    glowPower: 0.3,
-  })
-};
-if (isTerrainEnabled && hasUnderground) {
-  glowLineProps.depthFailMaterial = new Cesium.PolylineGlowMaterialProperty({
-    color: Cesium.Color.RED,
-    glowPower: 0.6
-  });
-}
-entities.push(viewer.entities.add({ polyline: glowLineProps }));
+      const glowLineProps = {
+        positions,
+        width: 2,
+        material: new Cesium.PolylineGlowMaterialProperty({
+          color: Cesium.Color.fromCssColorString('#ffd60a'),
+          glowPower: 0.3,
+        })
+      };
+      if (isTerrainEnabled && hasUnderground) {
+        glowLineProps.depthFailMaterial = new Cesium.PolylineGlowMaterialProperty({
+          color: Cesium.Color.RED,
+          glowPower: 0.6
+        });
+      }
+      entities.push(viewer.entities.add({ polyline: glowLineProps }));
 
       wps.forEach((w, i) => {
         const hasPhoto = w.actions && w.actions.includes('takePhoto');
         const isFirst = i === 0;
         const isLast = i === wps.length - 1;
-
         const isUnderground = w.isUnderground === true;
+        
         const baseColor = isUnderground ? '#ef4444' : '#38e1ff';
-
         const outline = isUnderground ? '#7f1d1d' : (isFirst ? '#22c55e' : isLast ? '#ef4444' : 'rgba(0,0,0,0.85)');
         const outlineW = isUnderground ? 3 : (isFirst || isLast) ? 3 : 2;
+
+        
+        const iconDataUri = createWaypointIconDataUri(hasPhoto, isUnderground);
+        const iconOffsetX = iconDataUri ? (hasPhoto && isUnderground ? 26 : 13) : 0;
 
         entities.push(viewer.entities.add({
           position: Cesium.Cartesian3.fromDegrees(w.lon, w.lat, w.alt || 0),
           point: {
-            pixelSize: hasPhoto ? 12 : 10,
+            pixelSize: 10,
             color: Cesium.Color.fromCssColorString(baseColor),
             outlineColor: Cesium.Color.fromCssColorString(outline),
             outlineWidth: outlineW,
             disableDepthTestDistance: Number.POSITIVE_INFINITY,
           },
+          
+          ...(iconDataUri && {
+            billboard: {
+              image: iconDataUri,
+              width: hasPhoto && isUnderground ? 52 : 26,
+              height: 26,
+              verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+              horizontalOrigin: Cesium.HorizontalOrigin.CENTER,
+              pixelOffset: new Cesium.Cartesian2(0, -18),
+              disableDepthTestDistance: Number.POSITIVE_INFINITY,
+            }
+          }),
           label: {
-            text: (hasPhoto ? '📷 ' : '') + String(i + 1) + (isUnderground ? ' ⚠️' : ''),
-            font: 'bold 12px monospace',
+            text: String(i + 1),
+            font: 'bold 13px monospace',
             fillColor: isUnderground ? Cesium.Color.RED : Cesium.Color.WHITE,
             outlineColor: Cesium.Color.BLACK,
             outlineWidth: 3,
-            pixelOffset: new Cesium.Cartesian2(0, -24),
+            pixelOffset: new Cesium.Cartesian2(iconOffsetX, -20),
             style: Cesium.LabelStyle.FILL_AND_OUTLINE,
             scale: 0.9,
             disableDepthTestDistance: Number.POSITIVE_INFINITY,
           },
           properties: w,
         }));
-		
-  if(w.isPoi && (w.poiLat || w.poiLng)){
-  const poiUnder = w.poiUnderground === true;
-  const poiBaseColor = poiUnder ? '#ef4444' : '#f59e0b';
-  const poiOutline = poiUnder ? '#7f1d1d' : '#000000';
+        
+        if(w.isPoi && (w.poiLat || w.poiLng)){
+          const poiUnder = w.poiUnderground === true;
+          const poiIconDataUri = createPoiIconDataUri(poiUnder);
+          const poiIconOffsetX = poiUnder ? 25 : 0;
 
-  entities.push(viewer.entities.add({
-    position: Cesium.Cartesian3.fromDegrees(w.poiLng, w.poiLat, w.poiAlt || 0),
-    point: {
-      pixelSize: 14,
-      color: Cesium.Color.fromCssColorString(poiBaseColor),
-      outlineColor: Cesium.Color.fromCssColorString(poiOutline),
-      outlineWidth: 2,
-      disableDepthTestDistance: Number.POSITIVE_INFINITY,
-    },
-    label: {
-      text: 'POI' + (poiUnder ? ' ⚠️' : ''),
-      font: 'bold 11px monospace',
-      fillColor: poiUnder ? Cesium.Color.RED : Cesium.Color.ORANGE,
-      outlineColor: Cesium.Color.BLACK,
-      outlineWidth: 3,
-      pixelOffset: new Cesium.Cartesian2(0, -28),
-      style: Cesium.LabelStyle.FILL_AND_OUTLINE,
-      disableDepthTestDistance: Number.POSITIVE_INFINITY,
-    },
-    properties: { isPoi: true, parentIdx: w.idx },
-  }));
-}
-		
+          entities.push(viewer.entities.add({
+            position: Cesium.Cartesian3.fromDegrees(w.poiLng, w.poiLat, w.poiAlt || 0),
+            point: {
+              pixelSize: 0,
+            },
+            ...(poiIconDataUri && {
+              billboard: {
+                image: poiIconDataUri,
+                width: poiUnder ? 50 : 26,
+                height: 28,
+                verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+                horizontalOrigin: Cesium.HorizontalOrigin.CENTER,
+                pixelOffset: new Cesium.Cartesian2(0, -4),
+                disableDepthTestDistance: Number.POSITIVE_INFINITY,
+              }
+            }),
+            label: {
+  text: 'POI',
+  font: 'bold 12px monospace',
+  fillColor: poiUnder ? Cesium.Color.RED : Cesium.Color.ORANGE,
+  outlineColor: Cesium.Color.BLACK,
+  outlineWidth: 3,
+  pixelOffset: new Cesium.Cartesian2(poiIconOffsetX, -42),
+  style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+  disableDepthTestDistance: Number.POSITIVE_INFINITY,
+},
+            properties: { isPoi: true, parentIdx: w.idx },
+          }));
+        }
       });
 
       wps.forEach(w => {
@@ -2669,11 +2761,11 @@ entities.push(viewer.entities.add({ polyline: glowLineProps }));
         };
         
         if (isTerrainEnabled && w.isUnderground) {
-  verticalLineProps.depthFailMaterial = new Cesium.PolylineDashMaterialProperty({
-    color: Cesium.Color.RED.withAlpha(0.8),
-    dashLength: 6
-  });
-}
+          verticalLineProps.depthFailMaterial = new Cesium.PolylineDashMaterialProperty({
+            color: Cesium.Color.RED.withAlpha(0.8),
+            dashLength: 6
+          });
+        }
         
         entities.push(viewer.entities.add({ polyline: verticalLineProps }));
         
@@ -2868,6 +2960,7 @@ function updateTerrainStatus(takeoffTerrainHeight) {
   loadingEl.hidden = false;
 
   try {
+    
     const allCartographics = [];
     const waypointIndices = [];
     const poiIndices = [];
@@ -2912,9 +3005,10 @@ function updateTerrainStatus(takeoffTerrainHeight) {
         const poiTerrainH = (poiCarto.height !== undefined && poiCarto.height !== null)
           ? poiCarto.height
           : 0;
+
         w.poiTerrainHeight = poiTerrainH;
         w.poiAlt = poiTerrainH;
-        w.poiUnderground = false;
+        w.poiUnderground = false; 
       }
     });
 
@@ -3032,13 +3126,13 @@ handler.setInputAction((movement) => {
   let pointData = null;
   if(picked && picked.id){
     const entity = picked.id;
-    
     if(entity.point && entity.properties && typeof entity.properties.getValue === 'function'){
       try {
         pointData = entity.properties.getValue(Cesium.JulianDate.now());
       } catch(_) {}
     }
   }
+  
   if(!pointData || !pointData.idx){
     tooltipEl.hidden = true;
     hoveredEntity = null;
