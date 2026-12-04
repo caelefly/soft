@@ -2912,15 +2912,9 @@ function updateTerrainStatus(takeoffTerrainHeight) {
         const poiTerrainH = (poiCarto.height !== undefined && poiCarto.height !== null)
           ? poiCarto.height
           : 0;
-
         w.poiTerrainHeight = poiTerrainH;
-
-        const poiAbsAlt = (w.poiAlt && w.poiAlt > 0)
-          ? poiTerrainH + w.poiAlt
-          : poiTerrainH;
-
-        w.poiAlt = poiAbsAlt;
-        w.poiUnderground = (poiAbsAlt < poiTerrainH);
+        w.poiAlt = poiTerrainH;
+        w.poiUnderground = false;
       }
     });
 
